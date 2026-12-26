@@ -73,7 +73,7 @@ function mode(){return modes.querySelector(':checked').value}
 modes.onchange=()=>freshDraw();
 let savedId=null;const prefix='scratch-date.ticket.';
 let cloudRecord=null;
-function draw(record=null,preferJar=false){cloudRecord=null;savedId=null;notice.textContent='';manualLink.hidden=true;saveTicket.textContent='Save on this device';if(record){modes.querySelector('input[value="'+record.mode+'"]').checked=true}memory.hidden=true;memory.open=false;caption.value='';for(const slot of slots){slot.input.value='';slot.data='';slot.picture=null;slot.status.textContent='';slot.token++;slot.busy=false}download.disabled=false;stamp=new Date(record?.time??Date.now());cards.replaceChildren();(mode()==='Together'?decks:remote).forEach(([label,...ideas],index)=>{
+function draw(record=null,preferJar=false){if(cloudRecord?.pending)flushShared(cloudRecord);cloudRecord=null;pushDate.disabled=false;pushDate.textContent='Save to shared dates';savedId=null;notice.textContent='';manualLink.hidden=true;saveTicket.textContent='Save on this device';if(record){modes.querySelector('input[value="'+record.mode+'"]').checked=true}memory.hidden=true;memory.open=false;caption.value='';for(const slot of slots){slot.input.value='';slot.data='';slot.picture=null;slot.status.textContent='';slot.token++;slot.busy=false}download.disabled=false;stamp=new Date(record?.time??Date.now());cards.replaceChildren();(mode()==='Together'?decks:remote).forEach(([label,...ideas],index)=>{
 const personal=jarIdeas.filter(item=>item.mode===mode()&&(item.section==='First bite'?'Opening act':item.section)===label).map(item=>item.idea+' · Picked by '+item.picker);
 if(personal.length){ideas=preferJar||Math.random()<0.5?personal:[...ideas]}
 const pool=ideas.filter(idea=>idea!==previous[index]);
@@ -84,7 +84,7 @@ answer.textContent=credit?idea.slice(0,-credit[0].length):idea;
 if(credit){const byline=document.createElement('small');byline.style.cssText='display:block;margin-top:8px;color:var(--muted);text-transform:none;letter-spacing:0';byline.textContent='Picked by '+credit[1];answer.append(byline)}
 answer.setAttribute('aria-hidden','true');
 const foil=section.querySelector('canvas'),ctx=foil.getContext('2d');foil.tabIndex=0;foil.setAttribute('role','button');foil.setAttribute('aria-label','Reveal '+label);
-function reveal(){answer.removeAttribute('aria-hidden');foil.remove();persist();if(!cards.querySelector('canvas')){memory.hidden=false;paint()}}
+function reveal(){answer.removeAttribute('aria-hidden');foil.remove();persist();queueShared(0);if(!cards.querySelector('canvas')){memory.hidden=false;paint()}}
 foil.reveal=reveal;foil.onkeydown=e=>{if(['Enter',' '].includes(e.key)){e.preventDefault();reveal()}};
 const gradient=ctx.createLinearGradient(0,0,600,110);gradient.addColorStop(0,'#8da2b3');gradient.addColorStop(.46,'#e1e8e6');gradient.addColorStop(1,'#97adbc');ctx.fillStyle=gradient;ctx.fillRect(0,0,600,120);ctx.fillStyle='#344658';ctx.textAlign='center';ctx.font='bold 20px monospace';ctx.fillText('✧  SCRATCH HERE  ✧',300,68);
 ctx.globalCompositeOperation='destination-out';ctx.lineWidth=44;ctx.lineCap='round';let last=null;const visited=new Set();
@@ -119,11 +119,11 @@ function paint(){
  let y=155;
  ctx.strokeStyle='#af9c90';ctx.setLineDash([8,8]);ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(800,y);ctx.stroke();
  for(const [line,font,color,gap] of lines){if(!font){const scale=Math.min(704/line.width,350/line.height);const w=line.width*scale,h=line.height*scale;ctx.drawImage(line,(800-w)/2,y+15,w,h);y+=h+25;continue}y+=gap;ctx.fillStyle=color;ctx.font=font;ctx.fillText(line,48,y)}}
-caption.oninput=()=>{paint();persist()};
+caption.oninput=()=>{paint();persist();queueShared(550)};
 for(const slot of slots)slot.input.onchange=async()=>{
  const token=++slot.token,file=slot.input.files[0];slot.picture=null;slot.busy=!!file;slot.status.textContent='';download.disabled=slots.some(s=>s.busy);paint();if(!file)return;
  const url=URL.createObjectURL(file);
- try{const img=new Image();img.src=url;await img.decode();if(slot.token===token){const thumb=document.createElement('canvas');const ratio=Math.min(1,900/Math.max(img.width,img.height));thumb.width=Math.max(1,Math.round(img.width*ratio));thumb.height=Math.max(1,Math.round(img.height*ratio));thumb.getContext('2d').drawImage(img,0,0,thumb.width,thumb.height);slot.data=thumb.toDataURL('image/webp',0.78);slot.picture=img;paint();persist()}}
+ try{const img=new Image();img.src=url;await img.decode();if(slot.token===token){const thumb=document.createElement('canvas');const ratio=Math.min(1,900/Math.max(img.width,img.height));thumb.width=Math.max(1,Math.round(img.width*ratio));thumb.height=Math.max(1,Math.round(img.height*ratio));thumb.getContext('2d').drawImage(img,0,0,thumb.width,thumb.height);slot.data=thumb.toDataURL('image/webp',0.78);slot.picture=img;paint();persist();queueShared(0)}}
  catch{if(slot.token===token)slot.status.textContent='Try a JPEG, PNG, or WebP photo.'}
  finally{URL.revokeObjectURL(url);if(slot.token===token){slot.busy=false;download.disabled=slots.some(s=>s.busy)}}};
 download.onclick=()=>{paint();const a=document.createElement('a');a.href=stub.toDataURL('image/png');a.download='date-ticket-'+stamp.getTime()+'.png';a.click()};
@@ -186,22 +186,50 @@ async function listShared(){
  for(const row of rows.sort((a,b)=>b.time-a.time)){
  const line=document.createElement('p'),open=document.createElement('button'),remove=document.createElement('button');
  open.textContent=row.mode+' · '+new Date(row.time).toLocaleString();
- open.onclick=()=>action(async()=>{const item=await api('id='+row.id);draw({...item.ticket,id:null});cloudRecord={id:row.id,revision:item.revision};cloudStatus.textContent='Opened. Save again after making changes.'});
- remove.textContent='Remove for both of us';remove.onclick=()=>action(async()=>{if(!confirm('Remove this ticket and its photos from your shared collection?'))return;await api('id='+row.id,'DELETE');if(cloudRecord?.id===row.id)cloudRecord=null;await listShared();cloudStatus.textContent='Removed from the shared collection.'});
+ open.onclick=()=>action(async()=>{const item=await api('id='+row.id);draw({...item.ticket,id:null});cloudRecord={id:row.id,revision:item.revision};sharedState(cloudRecord,'Shared ticket · changes save automatically.');cloudStatus.textContent='Opened.'});
+ remove.textContent='Remove for both of us';remove.onclick=()=>action(async()=>{if(!confirm('Remove this ticket and its photos from your shared collection?'))return;const active=[...outstanding].find(r=>r.id===row.id);if(active?.writing)throw Error('A save is in progress. Try removing the ticket again in a moment.');await api('id='+row.id,'DELETE');if(active){clearTimeout(active.timer);active.pending=null;outstanding.delete(active)}if(cloudRecord?.id===row.id){cloudRecord=null;pushDate.disabled=false;pushDate.textContent='Save to shared dates'}await listShared();cloudStatus.textContent='Removed from the shared collection.'});
  line.append(open,remove);cloudList.append(line)}
  if(!rows.length)cloudList.textContent='No shared dates yet.'
 }
 cloud.ontoggle=()=>{if(cloud.open)action(listShared)};
 refreshDates.onclick=()=>action(listShared);
+const outstanding=new Set();
+function sharedState(record,message,failed=false){
+ if(record!==cloudRecord)return;
+ notice.textContent=message;pushDate.textContent=failed?'Retry shared save':'Shared ticket';pushDate.disabled=!failed
+}
+function queueShared(delay){
+ const record=cloudRecord;if(!record)return;
+ record.pending={id:record.id,time:+stamp,mode:mode(),ideas:previous.slice(),open:Array.from(cards.children,c=>!c.querySelector('canvas')),photos:slots.map(s=>s.data||''),caption:caption.value};
+ outstanding.add(record);clearTimeout(record.timer);
+ sharedState(record,'Saving shared ticket…');
+ record.timer=setTimeout(()=>flushShared(record),delay)
+}
+async function flushShared(record){
+ clearTimeout(record.timer);
+ if(record.writing||!record.pending)return;
+ record.writing=true;
+ try{
+ while(record.pending){
+ const ticket=record.pending;record.pending=null;
+ try{
+ const result=await api('id='+record.id,'PUT',{ticket,revision:record.revision});
+ record.revision=result.revision;
+ }catch(error){record.pending??=ticket;throw error}
+ }
+ outstanding.delete(record);sharedState(record,'Saved for both of you.');
+ if(cloud.open&&record===cloudRecord)action(listShared)
+ }catch(error){
+ sharedState(record,'Changes have not synced: '+error.message,true);
+ if(record!==cloudRecord)notice.textContent='An earlier shared ticket could not sync: '+error.message;
+ }finally{record.writing=false}
+}
+window.addEventListener('beforeunload',event=>{if(outstanding.size){event.preventDefault();event.returnValue=''}});
+document.addEventListener('visibilitychange',()=>{if(document.hidden)for(const record of outstanding)flushShared(record)});
+window.addEventListener('online',()=>{for(const record of outstanding)flushShared(record)});
 pushDate.onclick=()=>action(async()=>{
  if(slots.some(s=>s.busy))throw Error('Wait for the photos to finish loading.');
- const snapshot=stamp,id=cloudRecord?.id||crypto.randomUUID();
- const ticket={id,time:+stamp,mode:mode(),ideas:previous.slice(),open:Array.from(cards.children,c=>!c.querySelector('canvas')),photos:slots.map(s=>s.data||''),caption:caption.value};
- pushDate.disabled=true;
- try{const result=await api('id='+id,'PUT',{ticket,revision:cloudRecord?.revision});
- if(stamp===snapshot)cloudRecord={id,revision:result.revision};
- notice.textContent='Saved to your shared dates.';await listShared();cloudStatus.textContent='Saved for both of you. Save again after editing.'}
- finally{pushDate.disabled=false}
+ cloudRecord??={id:crypto.randomUUID(),revision:null};queueShared(0);await flushShared(cloudRecord)
 });
 </script><script src="./account.js" defer></script></html>
 
