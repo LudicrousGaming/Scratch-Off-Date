@@ -1,0 +1,1 @@
+{"name":"scratch-off-date","private":true,"type":"module","dependencies":{"@netlify/blobs":"^10.0.0","@netlify/identity":"2.0.1","esbuild":"0.28.2"},"scripts":{"build":"esbuild account.mjs --bundle --minify --platform=browser --outfile=public/account.js"}}
