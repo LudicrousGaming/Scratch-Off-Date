@@ -23,6 +23,11 @@ export default async function handler(req,context){
  await store.setJSON(key,{ticket,title,day,cover:chosen},{onlyIfNew:true,metadata:{title,day,mode:ticket.mode,hasCover:chosen>=0}});
  return reply({id})
  }
+ if(method==='DELETE'){
+ const {blobs}=await store.list({prefix:'memory-entry/'+id+'/'});
+ await Promise.all(blobs.map(blob=>store.delete(blob.key)));
+ await store.delete(key);return reply(true)
+ }
  const page=await store.get(key,{type:'json'});if(!page)return reply('Page not found.',404);
  if(method==='GET'&&url.searchParams.has('cover'))return reply(page.ticket.photos[page.cover]||'');
  const prefix='memory-entry/'+id+'/';
