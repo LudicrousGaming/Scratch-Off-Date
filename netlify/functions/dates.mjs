@@ -10,6 +10,14 @@ export default async function handler(req,context){
  const user=await getUser();
  if(!user)return reply('Sign in through Settings to open shared dates.',401);
  const store=getStore({name:'scratch-date-private',consistency:'strong'});
+ if(action==='jar'){
+ const prefix='idea/';
+ if(method==='GET'){const {blobs}=await store.list({prefix});return reply((await Promise.all(blobs.map(b=>store.get(b.key,{type:'json'})))).filter(Boolean))}
+ const input=await req.json();
+ if(method==='DELETE'&&validId(input.id)){await store.delete(prefix+input.id);return reply(true)}
+ if(method!=='POST'||!['Ryan 🐧','Lillyan 🦖'].includes(input.picker)||!['Together','FaceTime'].includes(input.mode)||!['First bite','Main event','Sweet ending'].includes(input.section)||typeof input.idea!=='string'||!input.idea.trim()||input.idea.length>180)return reply('Invalid idea',400);
+ const item={id:crypto.randomUUID(),picker:input.picker,mode:input.mode,section:input.section,idea:input.idea.trim()};await store.setJSON(prefix+item.id,item);return reply(item,201)
+ }
  if(action==='list'&&method==='GET'){const {blobs}=await store.list({prefix:'ticket/'});return reply(await Promise.all(blobs.map(async b=>({id:b.key.slice(7),...(await store.getMetadata(b.key))?.metadata}))))}
  const id=url.searchParams.get('id');if(!validId(id))return reply('Invalid ticket',400);
  const key='ticket/'+id;
@@ -22,3 +30,4 @@ export default async function handler(req,context){
  return reply('Unsupported request',405)
  }catch{return reply('Could not complete the request. Please retry.',503)}
 }
+
