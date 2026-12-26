@@ -9,3 +9,6 @@ dialog{width:min(440px,94vw);max-height:85dvh;overflow:auto;background:var(--pap
 
 #accountTools{display:flex;flex-wrap:wrap;gap:8px}
 @media(min-width:481px){.ticket>#show{margin-inline-start:8px}}
+
+.ticket #shareTicket{margin-inline-start:auto;flex:0 0 44px;width:44px;height:44px;padding:0;display:grid;place-items:center;background:transparent;color:var(--ink)}
+.ticket #shareTicket:hover,.ticket #shareTicket:focus-visible{background:var(--soft)}
