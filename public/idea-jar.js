@@ -13,7 +13,7 @@ function render(){
  drawLink.hidden=!matches.length;drawLink.style.display=matches.length?'inline-block':'none';drawLink.href='./?jar='+fields.mode.value;drawLink.textContent='Draw a '+fields.mode.value+' ticket';
  const list=document.querySelector('#list');list.replaceChildren();
  for(const item of matches){const card=document.createElement('article'),meta=document.createElement('small'),text=document.createElement('p'),remove=document.createElement('button');
- meta.textContent=item.section+' · Picked by '+item.picker;text.textContent=item.idea;remove.textContent='Remove idea';
+ meta.textContent=(item.section==='First bite'?'Opening act':item.section)+' · Picked by '+item.picker;text.textContent=item.idea;remove.textContent='Remove idea';
  remove.onclick=async()=>{if(!confirm('Remove this idea from future draws?'))return;remove.disabled=true;try{await request('DELETE',{id:item.id});ideas=ideas.filter(i=>i.id!==item.id);render()}catch(e){statusLine.textContent=e.message;remove.disabled=false}};
  card.append(meta,text,remove);list.append(card)}
 }

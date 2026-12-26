@@ -1,4 +1,4 @@
-<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png"><meta name="apple-mobile-web-app-title" content="Scratch-Off Date"><title>Scratch-Off Date</title><meta name="theme-color" content="#f3efe7"><script src="./appearance.js"></script><link rel="stylesheet" href="./app.css"><main><div class="mast"><small>Ryan &amp; Lillyan · 🐧 ♡ 🦖</small><nav aria-label="App navigation"><a href="./idea-jar.html">Idea Jar ↗</a><button id="gear" aria-label="Open settings" title="Settings" onclick="settings.showModal()">⚙</button></nav></div><dialog id="settings" aria-labelledby="settingsTitle"><header><h2 id="settingsTitle">Settings</h2><button onclick="settings.close()" aria-label="Close settings">✕</button></header><h3>Account</h3><p id="accountEmail">Signed out</p><form id="loginForm"><label id="emailLabel">Email<input id="email" type="email" autocomplete="username" required></label><label>Password<input id="pass" type="password" autocomplete="current-password" required></label><button id="authSubmit">Sign in</button><button type="button" id="recover">Forgot password?</button></form><div id="accountTools" hidden><button id="editPassword">Change password</button><button id="signout">Sign out</button></div><p id="authStatus" role="status"></p><h3>On this device</h3><label>Appearance<select id="appearance"><option value="device">Use device setting</option><option value="light">Light</option><option value="dark">Dark</option></select></label><label>Default date setting<select id="defaultMode"><option>Together</option><option>FaceTime</option></select></label><label><input id="localDates" type="checkbox"> Show device-only saves</label><label><input id="quickReveal" type="checkbox" checked> Show Reveal all button</label><nav aria-label="App information" style="border-top:1px solid var(--line);margin-top:16px"><a href="./about.html" style="color:var(--accent);padding:12px 0">About &amp; patch notes →</a></nav></dialog><h1>Scratch-Off Date</h1><p>Scratch each strip to piece together tonight’s date, in person or over FaceTime.</p><div class="workspace"><div class="ticket panel"><fieldset id="modes"><legend>Date setting</legend><label><input type="radio" name="mode" value="Together" checked> Together</label> <label><input type="radio" name="mode" value="FaceTime"> FaceTime</label></fieldset><div id="cards"></div><button id="deal">Draw a new date</button><button id="show">Reveal all</button><div class="actions"><button id="shareTicket">Share this ticket</button><button id="pushDate" hidden>Save to shared dates</button></div><input id="manualLink" aria-label="Copy this ticket link" readonly hidden><div role="status" id="notice"></div></div><aside class="collection panel"><h2>My collection</h2><details id="cloud"><summary>Our shared dates</summary><button id="cloudLogin" onclick="settings.showModal()">Sign in through Settings</button><div id="sharedTools" hidden><button id="refreshDates">Refresh list</button><div id="cloudList"></div></div><p id="cloudStatus" role="status"></p></details><details id="shelf" hidden><summary>Saved on this device</summary><button id="saveTicket">Save on this device</button><div id="savedList"></div></details><details id="memory" hidden><summary>Make a ticket stub</summary><label for="photo0">First bite photo (optional)</label><input id="photo0" type="file" accept="image/*"><span id="status0" role="status"></span><label for="photo1">Main event photo (optional)</label><input id="photo1" type="file" accept="image/*"><span id="status1" role="status"></span><label for="photo2">Sweet ending photo (optional)</label><input id="photo2" type="file" accept="image/*"><span id="status2" role="status"></span><label for="caption">Our caption</label><textarea id="caption" maxlength="200" placeholder="The moment we want to remember…"></textarea><canvas id="stub" width="800" height="600" aria-label="Ticket stub preview"></canvas><button id="download">Download ticket PNG</button></details></aside></div></main><script>
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png"><meta name="apple-mobile-web-app-title" content="Scratch-Off Date"><title>Scratch-Off Date</title><meta name="theme-color" content="#f3efe7"><script src="./appearance.js"></script><link rel="stylesheet" href="./app.css"><main><div class="mast"><small>Ryan &amp; Lillyan · 🐧 ♡ 🦖</small><nav aria-label="App navigation"><a href="./idea-jar.html">Idea Jar ↗</a><button id="gear" aria-label="Open settings" title="Settings" onclick="settings.showModal()">⚙</button></nav></div><dialog id="settings" aria-labelledby="settingsTitle"><header><h2 id="settingsTitle">Settings</h2><button onclick="settings.close()" aria-label="Close settings">✕</button></header><h3>Account</h3><p id="accountEmail">Signed out</p><form id="loginForm"><label id="emailLabel">Email<input id="email" type="email" autocomplete="username" required></label><label>Password<input id="pass" type="password" autocomplete="current-password" required></label><button id="authSubmit">Sign in</button><button type="button" id="recover">Forgot password?</button></form><div id="accountTools" hidden><button id="editPassword">Change password</button><button id="signout">Sign out</button></div><p id="authStatus" role="status"></p><h3>On this device</h3><label>Appearance<select id="appearance"><option value="device">Use device setting</option><option value="light">Light</option><option value="dark">Dark</option></select></label><label>Default date setting<select id="defaultMode"><option>Together</option><option>FaceTime</option></select></label><label><input id="localDates" type="checkbox"> Show device-only saves</label><label><input id="quickReveal" type="checkbox" checked> Show Reveal all button</label><nav aria-label="App information" style="border-top:1px solid var(--line);margin-top:16px"><a href="./about.html" style="color:var(--accent);padding:12px 0">About &amp; patch notes →</a></nav></dialog><h1>Scratch-Off Date</h1><p>Scratch each strip to piece together tonight’s date, in person or over FaceTime.</p><div class="workspace"><div class="ticket panel"><fieldset id="modes"><legend>Date setting</legend><label><input type="radio" name="mode" value="Together" checked> Together</label> <label><input type="radio" name="mode" value="FaceTime"> FaceTime</label></fieldset><div id="cards"></div><button id="deal">Draw a new date</button><button id="show">Reveal all</button><div class="actions"><button id="shareTicket">Share this ticket</button><button id="pushDate" hidden>Save to shared dates</button></div><input id="manualLink" aria-label="Copy this ticket link" readonly hidden><div role="status" id="notice"></div></div><aside class="collection panel"><h2>My collection</h2><details id="cloud"><summary>Our shared dates</summary><button id="cloudLogin" onclick="settings.showModal()">Sign in through Settings</button><div id="sharedTools" hidden><button id="refreshDates">Refresh list</button><div id="cloudList"></div></div><p id="cloudStatus" role="status"></p></details><details id="shelf" hidden><summary>Saved on this device</summary><button id="saveTicket">Save on this device</button><div id="savedList"></div></details><details id="memory" hidden><summary>Make a ticket stub</summary><label for="photo0">Opening act photo (optional)</label><input id="photo0" type="file" accept="image/*"><span id="status0" role="status"></span><label for="photo1">Main event photo (optional)</label><input id="photo1" type="file" accept="image/*"><span id="status1" role="status"></span><label for="photo2">Sweet ending photo (optional)</label><input id="photo2" type="file" accept="image/*"><span id="status2" role="status"></span><label for="caption">Our caption</label><textarea id="caption" maxlength="200" placeholder="The moment we want to remember…"></textarea><canvas id="stub" width="800" height="600" aria-label="Ticket stub preview"></canvas><button id="download">Download ticket PNG</button></details></aside></div></main><script>
 const originalTogether=[
 ['First bite','Pick a snack for each other.','Make mugs of hot chocolate.','Give your favorite dessert a dramatic food review.','Build a snack plate from what you have.'],
 ['Main event','Trade three songs and play them for each other.','Draw Penguin and Lil Dino on their dream vacation.','Stage a Broadway lip-sync battle.','Each pick a childhood photo and tell its story.','Take turns directing a five-photo scavenger hunt.','Invent a ridiculous movie plot one sentence at a time.'],
@@ -9,96 +9,60 @@ const originalFaceTime=[
 ['Sweet ending','Pose for a FaceTime screenshot.','Send a song for the other to play after the call.','Text each other your funniest quote from tonight.']];
 const decks=[
   [
-    "First bite",
-    "Split a quesadilla and pick a dipping sauce for each half.",
-    "Make toast two ways: one of you picks sweet toppings, the other savory.",
-    "Turn a boxed brownie mix into Lillyan’s bakery special with one pantry add-in.",
-    "Make a tiny batch of frosting together and put it on whatever you’ve got.",
-    "Bring your usual movie snack and trade the first bite.",
-    "Make two cups of cocoa. Whoever finds the smaller mug gets extra marshmallows.",
-    "Pick one bakery treat to split and save the name for a future visit.",
-    "Make a snack plate entirely from things already in the dorm or kitchen.",
-    "Build a sandwich together, taking turns choosing the next layer.",
-    "Make breakfast for date night, even if it’s just cereal in your favorite bowls.",
-    "Try the snack one of you always wanted in your childhood lunchbox.",
-    "Take your drinks outside and have the first few sips on the steps."
+    "Opening act",
+    "Camera-roll cold open: Each show a photo that needs an explanation. Let the other person guess what happened before you tell the story.",
+    "Walkout music: You’re both entering a room in slow motion. Name the song you’d give the other person and hum the first three seconds of their entrance.",
+    "Table read: Say “I saved you a seat” like a detective. Your partner says it like a Broadway lead. Swap roles and try the line again.",
+    "Pick a picture of the two of you. Zoom in on one tiny detail and tell the other person why you noticed it.",
+    "Trade opening lines: Each introduce the other as tonight’s guest on a talk show. Include one oddly specific thing they’re qualified to discuss.",
+    "Find the nearest ordinary object. Give it a fancy museum title and tell your partner why historians would be thrilled to find it."
   ],
   [
     "Main event",
-    "Hold Movie Night Court: pitch one movie each, then guess the runtime of the other pick. Closest guess wins. Flip a coin for a tie.",
-    "Take a walk and let Lillyan pick a Broadway song for the way out and Ryan pick the soundtrack home.",
-    "Make a one-minute news package about something ordinary nearby. One reports, the other films.",
-    "Bake something from a recipe Lillyan likes. Let her call the shots while Ryan handles the dishes.",
-    "Give each other a campus tour with just three stops: a favorite spot, a funny memory, and a place the other has never seen.",
-    "Browse a bookstore or your own shelves. Pick out the book you think the other would open first.",
-    "Take Penguin and Lil Dino on a photo tour: pose their stickers over three pictures from your afternoon.",
-    "Find a quiet place to read a short Psalm aloud. Each choose a line you’d like to carry into the week.",
-    "Put on a musical number Lillyan loves. Let her explain what’s happening in the scene before you watch it together.",
-    "Build a blanket nest, pick an old comfort movie, and stay there through the credits.",
-    "Take a short drive with no errands. Each choose two songs and one place to pull over and look around.",
-    "Find an old family or campus photo. Let the person who remembers it give the other a guided tour of the picture."
+    "Dinner with the Critics: Ryan interviews Lillyan about the date so far as if she’s a celebrity guest. Film one minute, switch roles, and give Ryan the final verdict.",
+    "Same Day, Two Stories: Tell the story of your most recent hello, starting ten minutes before you saw each other. Switch narrators at the moment you met.",
+    "Make a silent movie on one phone: one of you discovers an invisible penguin in the room. Shoot three short clips, then let the other person narrate the playback.",
+    "Cast a musical about the last drive between Harding and Ouachita. Name the opening number, the gas-station solo, and the duet when you finally see each other.",
+    "Make an audio postcard for your next long-distance night. Each record twenty seconds describing where you’re sitting and one thing you wish you could bottle up.",
+    "Photo booth: Set a phone timer for three portraits together: serious law partners, rival Broadway stars, and Penguin meeting Lil Dino. Pick one for the stub."
   ],
   [
     "Sweet ending",
-    "Add one candid photo and the funniest sentence from tonight to your ticket stub.",
-    "Pick the picture that feels most like tonight and give it a caption only you two would understand.",
-    "Walk each other to the car the long way and point out one thing you usually walk past.",
-    "Record a ten-second closing broadcast: “Reporting from our date night…”",
-    "Write down the recipe change you’d keep if Lillyan’s kitchen served tonight’s snack again.",
-    "Choose one tiny thing from today you want to do on your next visit.",
-    "Leave each other a one-line note to open after the drive home.",
-    "Take a picture of what’s left on the table. Caption it like an exhibit in a history museum.",
-    "Choose a Penguin or Dino sticker as tonight’s official review.",
-    "Sit together for one last song. Whoever drove farther gets the pick.",
-    "If you’d like, end with a short prayer for something coming up in each other’s week.",
-    "Save one ordinary detail from today that a photo wouldn’t catch: a sound, a smell, or something one of you said."
+    "Roll credits: Give tonight a movie title and award one credit each, like “Best Accidental One-Liner.” Put all three on your ticket stub.",
+    "Take a picture from where you’re sitting, exactly as it is. Caption it with one thing the camera missed.",
+    "Write a six-word review of the date on your phone. Read both aloud and put your favorite one on the stub.",
+    "Freeze-frame: Recreate the exact faces you made at the funniest moment tonight. Take one photo before either of you breaks.",
+    "Record a ten-second sign-off together: “Reporting from ___, this is Ryan and Lillyan.” Fill the blank with a very official name for wherever you are.",
+    "Finish this sentence for each other: “When I think about tonight on the drive home, I’m going to remember ___.” Get as specific as you can."
   ]
 ];
 const remote=[
   [
-    "First bite",
-    "Show each other your mugs and settle in with whatever you’re already drinking.",
-    "Take a snack intermission together before pressing play on Teleparty.",
-    "Make toast on both ends of the call. Give each other one topping suggestion from what’s on hand.",
-    "Have a virtual bakery window: Lillyan describes a dessert and Ryan comes up with its menu name.",
-    "Bring the snack you’d pack for the drive between Harding and Ouachita.",
-    "If you’re already eating dinner, prop up the phone and have the first few bites together.",
-    "Pick a movie-theater snack from your own kitchen. Popcorn counts, but so do leftover fries.",
-    "Each show one thing in your kitchen that feels like home and tell the story behind it.",
-    "Make a warm drink and stay on the call while the kettle or microwave runs.",
-    "Invent a concession stand combo for the movie you might watch tonight.",
-    "Pick one recipe you’d actually make next time you’re together and pin it to the board.",
-    "Bring whatever sounds good and give the other person a booth-side view of your evening."
+    "Opening act",
+    "Unexplained evidence: Show one strange photo from your camera roll. Give the other person ten seconds to inspect it before you explain.",
+    "Open on location: Point the camera at one small detail just outside the usual FaceTime frame. Tell the story of how it got there.",
+    "Tonight’s marquee: Each invent a wildly dramatic Broadway title for what you were doing five minutes before the call. Announce them in your best theater voice.",
+    "Send one Penguin or Dino sticker that captures your day. Tell the other person the exact moment that earned it.",
+    "Cold read: Each describe the call as a weather forecast. Start with “Current conditions at Harding…” or “Current conditions at Ouachita…”",
+    "Choose one sound in your room the microphone usually misses. Bring the phone close, let the other person listen, then show the source."
   ],
   [
     "Main event",
-    "Hold Teleparty Court: pitch one movie each, guess the other movie’s runtime, and watch the closest guesser’s pick. Flip for a tie.",
-    "Start a comfort movie on Teleparty. Leave FaceTime on so you can see the moment the other person laughs.",
-    "Let Lillyan pick a Broadway performance to watch together. Afterward, Ryan picks a scene with camera work he loves.",
-    "Give each other a five-minute campus walk on FaceTime, even if it’s just the route from class to the dorm.",
-    "Open your shared board and each add one thing you’d genuinely enjoy doing on the next visit.",
-    "Find a photo from before you met. Tell the story of what happened five minutes before or after it was taken.",
-    "Pick a trailer each and watch both together. Save the one you both want to see for a full movie night.",
-    "Set your phones on the counter and keep each other company while one of you bakes or makes dinner.",
-    "Share one browser tab each: a place in Estes Park, a musical you’d see, or a historical site you’d love to visit.",
-    "Read a short Psalm together, switching readers halfway through. Share one phrase if you want.",
-    "Pick an episode of a show you both know. Count down to play and enjoy an easy night on the call.",
-    "Give the other person the tour you’d give if they walked into your room right now. Start with the thing on your desk with the best story."
+    "Teleparty Court: Pitch one movie each in thirty seconds. Guess the other movie’s runtime before looking it up. Closest guess picks tonight’s movie. Tie? Flip a coin.",
+    "Double Feature: Lillyan picks a musical trailer and Ryan picks a movie trailer. Count down to watch each together. Which one earned a full watch?",
+    "Director’s Commentary: Each open a photo of the two of you. Take turns telling the story of the thirty seconds before the shutter clicked.",
+    "Trade campus broadcasts: Each deliver a thirty-second news report about one real thing that happened today. The other gets one follow-up question as the studio anchor.",
+    "Give each other a three-stop phone tour: something you use daily, something you brought from home, and something with a story the other person hasn’t heard.",
+    "Build a two-song intermission. Each choose one song for the other, play a minute of each together, and explain the exact line or sound that made you pick it."
   ],
   [
     "Sweet ending",
-    "Take a FaceTime screenshot during the credits and name the ticket after your favorite scene.",
-    "Send the Penguin or Lil Dino sticker that sums up the call best.",
-    "Put one movie you passed on tonight onto the board for the next Teleparty.",
-    "Each pick one photo from your camera roll that you meant to show the other this week.",
-    "Save the funniest out-of-context line from the call as the ticket caption.",
-    "Pick one song to listen to tomorrow on the walk to class.",
-    "Before hanging up, tell each other one ordinary thing you’re glad you got to see tonight.",
-    "Name one thing you’d show the other in person on the next Harding or Ouachita visit.",
-    "Take a screenshot of your matching movie timestamps for a tiny long-distance keepsake.",
-    "Give tonight’s movie a one-sentence review and put both verdicts in the ticket caption.",
-    "End with a short prayer for something the other person has coming up, if you’d both like.",
-    "Choose a title for tonight’s ticket like it’s an episode of a show about the two of you."
+    "Text each other the funniest sentence from tonight with zero context. Use the two texts as the caption for your ticket.",
+    "Screenshot on three: Each pose like you just won an award for something that happened on the call. Name the awards before you hang up.",
+    "Record a five-second voice memo for each other to play on tomorrow’s walk. Start with “Live from last night…”",
+    "Choose the thumbnail for tonight’s imaginary episode. Pose on camera, take a screenshot, and give the episode a title together.",
+    "Each finish “If you were here right now, I’d show you ___.” Turn the camera and give each other one last look.",
+    "Put one line in your shared board under “Next visit”: the smallest thing from tonight’s call you want to do sitting next to each other."
   ]
 ];
 let jarIdeas=[];
@@ -110,7 +74,7 @@ modes.onchange=()=>freshDraw();
 let savedId=null;const prefix='scratch-date.ticket.';
 let cloudRecord=null;
 function draw(record=null,preferJar=false){cloudRecord=null;savedId=null;notice.textContent='';manualLink.hidden=true;saveTicket.textContent='Save on this device';if(record){modes.querySelector('input[value="'+record.mode+'"]').checked=true}memory.hidden=true;memory.open=false;caption.value='';for(const slot of slots){slot.input.value='';slot.data='';slot.picture=null;slot.status.textContent='';slot.token++;slot.busy=false}download.disabled=false;stamp=new Date(record?.time??Date.now());cards.replaceChildren();(mode()==='Together'?decks:remote).forEach(([label,...ideas],index)=>{
-const personal=jarIdeas.filter(item=>item.mode===mode()&&item.section===label).map(item=>item.idea+' · Picked by '+item.picker);
+const personal=jarIdeas.filter(item=>item.mode===mode()&&(item.section==='First bite'?'Opening act':item.section)===label).map(item=>item.idea+' · Picked by '+item.picker);
 if(personal.length){ideas=preferJar||Math.random()<0.5?personal:[...ideas]}
 const pool=ideas.filter(idea=>idea!==previous[index]);
 const idea=record?.ideas[index]??(pool.length?pool[Math.floor(Math.random()*pool.length)]:ideas[0]);previous[index]=idea;
@@ -139,7 +103,7 @@ function paint(){
  if(line && ctx.measureText(line+' '+word).width>700){lines.push([line,font,color,gap]);line=''}
  for(const ch of (line?' ':'')+word){if(ctx.measureText(line+ch).width>700){lines.push([line,font,color,gap]);line=''}line+=ch}}
  lines.push([line,font,color,gap])}
- const labels=['FIRST BITE','MAIN EVENT','SWEET ENDING'];
+ const labels=['OPENING ACT','MAIN EVENT','SWEET ENDING'];
  previous.forEach((idea,i)=>{paragraph(labels[i],'bold 18px sans-serif','#80605c',34);paragraph(idea,'29px Georgia','#293856',38);if(slots[i].picture){const img=slots[i].picture;lines.push([img,null,null,Math.ceil(Math.min(350,704*img.height/img.width))+25])}});
  if(caption.value.trim()){paragraph('OUR CAPTION','bold 18px sans-serif','#80605c',38);paragraph(caption.value,'italic 29px Georgia','#293856',38)}
  stub.height=225+lines.reduce((sum,row)=>sum+row[3],0);
