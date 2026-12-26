@@ -2,8 +2,8 @@ const el=id=>document.getElementById(id);
 const form=el('authoring');let generation=0,draftId;
 function node(tag,text){const n=document.createElement(tag);n.textContent=text;return n}
 function image(src,alt){const img=new Image();img.alt=alt;img.className='page-photo';img.src=src;return img}
-async function request(params={},payload){
- const r=await fetch('/.netlify/functions/dates?'+new URLSearchParams({action:'scrap',...params}),{cache:'no-store',...(payload?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)}:{})});
+async function request(params={},payload,method='POST'){
+ const r=await fetch('/.netlify/functions/dates?'+new URLSearchParams({action:'scrap',...params}),{cache:'no-store',...(payload?{method,headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)}:{})});
  if(r.status===401){el('loginLink').hidden=false;throw Error('Sign in to see your shared memories.')}
  if(!r.ok)throw Error(await r.json().catch(()=> 'Could not load the scrapbook.'));
  return r.json()
@@ -17,6 +17,13 @@ async function render(){
  if(!id){const pages=await request();if(token!==generation)return;el('status').textContent=pages.length?'':'Your completed dates will appear here. Open a ticket stub and choose Add to scrapbook.';
  for(const item of pages.sort((a,b)=>b.day.localeCompare(a.day))){const link=node('a','');link.className='panel page-link';link.href='#'+item.id;link.append(node('small',date(item.day)+' · '+item.mode),node('h2',item.title));el('gallery').append(link);if(item.hasCover)request({id:item.id,cover:'1'}).then(src=>{if(src&&link.isConnected)link.prepend(image(src,'Cover photo'))}).catch(()=>{})}return}
  const page=await request({id});if(token!==generation)return;
+ const remove=el('deletePage');remove.disabled=false;
+ remove.onclick=async()=>{
+ if(!confirm('Permanently delete “'+page.title+'” for both of you, including its scrapbook photos and comments?'))return;
+ remove.disabled=true;
+ try{await request({id},{},'DELETE');if(token===generation)location.hash=''}
+ catch(e){if(token===generation){el('feedback').textContent=e.message;remove.disabled=false}}
+ };
  const story=el('story'),t=page.ticket;story.replaceChildren(node('small',date(page.day)+' · '+t.mode),node('h2',page.title));
  if(t.caption)story.append(node('p',t.caption));
  t.ideas.forEach((idea,i)=>{const part=node('article','');part.append(node('small',['Opening act','Main event','Sweet ending'][i]),node('p',idea));if(t.budget?.costs)part.append(node('p',t.budget.costs[i]?'Allowance: $'+(t.budget.costs[i]/100).toFixed(2):'Free'));if(t.photos[i])part.append(image(t.photos[i],'Photo for '+['opening act','main event','sweet ending'][i]));story.append(part)});
