@@ -17,7 +17,12 @@ export default async function handler(req,context){
  const key='scrap/'+id;
  if(method==='PUT'){
  const raw=await req.text();if(raw.length>4000000)return reply('Photos too large',413);
- const {title,day,cover,ticket}=JSON.parse(raw);
+ const input=JSON.parse(raw),{title,day,cover,ticket}=input;
+ if(input.kind==='memory'){
+ const {caption,photo}=input;
+ if(typeof title!=='string'||!title.trim()||title.length>80||typeof day!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(day)||typeof caption!=='string'||caption.length>500||typeof photo!=='string'||photo.length>900000||(photo&&!/^data:image\/jpeg;base64,[a-z0-9+/=]+$/i.test(photo)))return reply('Check your title, date and cover photo.',400);
+ await store.setJSON(key,{kind:'memory',title:title.trim(),day,caption,photo},{onlyIfNew:true,metadata:{title:title.trim(),day,mode:'Memory',hasCover:!!photo}});return reply({id})
+ }
  if(!valid(ticket)||ticket.id!==id||!ticket.open.every(Boolean)||typeof title!=='string'||!title.trim()||title.length>80||!/^\d{4}-\d{2}-\d{2}$/.test(day)||![0,1,2].includes(cover))return reply('Check the page title and date.',400);
  const chosen=ticket.photos[cover]?cover:ticket.photos.findIndex(Boolean);
  await store.setJSON(key,{ticket,title,day,cover:chosen},{onlyIfNew:true,metadata:{title,day,mode:ticket.mode,hasCover:chosen>=0}});
@@ -29,7 +34,7 @@ export default async function handler(req,context){
  await store.delete(key);return reply(true)
  }
  const page=await store.get(key,{type:'json'});if(!page)return reply('Page not found.',404);
- if(method==='GET'&&url.searchParams.has('cover'))return reply(page.ticket.photos[page.cover]||'');
+ if(method==='GET'&&url.searchParams.has('cover'))return reply(page.kind==='memory'?page.photo:page.ticket.photos[page.cover]||'');
  const prefix='memory-entry/'+id+'/';
  if(method==='GET'){const entry=url.searchParams.get('entry');if(entry){if(!validId(entry))return reply('Invalid entry',400);return reply(await store.get(prefix+entry,{type:'json'}))}const {blobs}=await store.list({prefix});return reply({...page,entries:blobs.map(b=>b.key.slice(prefix.length))})}
  if(method==='POST'){
