@@ -1,0 +1,9 @@
+Scratch-Off Date 1.5.0 — Netlify Identity edition
+Use your existing Netlify project with Identity enabled and registration set to Invite only. All Identity members of this site can access the shared collection. Invite only Ryan and Lillyan.
+Unzip the complete project. With Node 22.12+ (or Node 24 LTS), open a terminal in the folder containing netlify.toml:
+  npm ci
+  npx netlify-cli link
+  npx netlify-cli deploy --build --prod
+Choose your existing site when linking. If already using Git deployment, commit these project files to its connected repository instead. Publish directory: public. Build command: npm run build.
+After deploying, invite both users in Netlify Identity. Each person opens their invitation, sets a password, and signs in on their devices. Account controls and device preferences are in Settings (top right).
+Test by saving a shared ticket on one device and opening Our shared dates on another. Use Save current ticket for both of us again after editing. Local-only tickets are separate.

@@ -1,0 +1,24 @@
+import {getStore} from '@netlify/blobs';
+import {getUser} from '@netlify/identity';
+function reply(data,status=200,headers={}){return Response.json(data,{status,headers:{'Cache-Control':'no-store',...headers}})}
+const validId=s=>typeof s==='string'&&/^[a-f0-9-]{36}$/i.test(s);
+function valid(t){return t&&validId(t.id)&&Number.isFinite(t.time)&&['Together','FaceTime'].includes(t.mode)&&['ideas','photos','open'].every(k=>Array.isArray(t[k])&&t[k].length===3)&&t.ideas.every(x=>typeof x==='string'&&x.length<=300)&&t.open.every(x=>typeof x==='boolean')&&t.photos.every(x=>typeof x==='string'&&(!x||/^data:image\/(webp|png|jpeg);base64,[a-z0-9+/=]+$/i.test(x)))&&typeof t.caption==='string'&&t.caption.length<=200}
+export default async function handler(req,context){
+ try{
+ const url=new URL(req.url), action=url.searchParams.get('action'),method=req.method;
+ if(method!=='GET'&&(req.headers.get('origin')!==url.origin||req.headers.get('content-type')!=='application/json'))return reply('Request rejected',403);
+ const user=await getUser();
+ if(!user)return reply('Sign in through Settings to open shared dates.',401);
+ const store=getStore({name:'scratch-date-private',consistency:'strong'});
+ if(action==='list'&&method==='GET'){const {blobs}=await store.list({prefix:'ticket/'});return reply(await Promise.all(blobs.map(async b=>({id:b.key.slice(7),...(await store.getMetadata(b.key))?.metadata}))))}
+ const id=url.searchParams.get('id');if(!validId(id))return reply('Invalid ticket',400);
+ const key='ticket/'+id;
+ if(method==='GET'){const item=await store.getWithMetadata(key,{type:'json'});return item?reply({ticket:item.data,revision:item.etag}):reply('Ticket removed.',404)}
+ if(method==='DELETE'){await store.delete(key);return reply(true)}
+ if(method==='PUT'){const raw=await req.text();if(raw.length>4000000)return reply('Photos too large.',413);const {ticket,revision}=JSON.parse(raw);
+ if(!valid(ticket)||ticket.id!==id)return reply('Invalid ticket.',400);
+ const result=await store.setJSON(key,ticket,{metadata:{time:ticket.time,mode:ticket.mode},...(revision?{onlyIfMatch:revision}:{onlyIfNew:true})});
+ return result.modified?reply({revision:result.etag}):reply('Ticket changed elsewhere. Reopen the shared copy before editing.',409)}
+ return reply('Unsupported request',405)
+ }catch{return reply('Could not complete the request. Please retry.',503)}
+}

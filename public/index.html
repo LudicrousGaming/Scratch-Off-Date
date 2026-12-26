@@ -1,0 +1,124 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png"><meta name="apple-mobile-web-app-title" content="Scratch-Off Date"><title>Scratch-Off Date</title><style>
+*{box-sizing:border-box}body{margin:0;background:#f2e9db;color:#252f48;min-height:100vh;display:grid;place-items:center;font:16px system-ui}main{width:min(94%,520px);padding:30px;background:#fffaf1;border:1px solid #cfbfa9;border-radius:18px;box-shadow:0 14px 50px #553d2917;margin:20px}small,label{font:bold 12px system-ui;letter-spacing:.13em;text-transform:uppercase}h1{font:italic 48px Georgia;margin:10px 0}p{line-height:1.5}section{margin:18px 0}article{margin-top:6px;position:relative;background:#f3e4dd;border-radius:9px;overflow:hidden;min-height:76px;padding:15px;display:grid;place-items:center;text-align:center;font:21px Georgia}canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:crosshair}button{background:#293856;color:white;border:0;border-radius:24px;padding:11px 18px;font:inherit;cursor:pointer}button+button{color:#293856;background:transparent;text-decoration:underline}fieldset{border:0;padding:0;margin:0}fieldset label{display:inline-block;padding:9px;background:#efe6d8;border-radius:8px;cursor:pointer}fieldset label:has(:checked){background:#d5e2e8}fieldset legend{margin-bottom:6px}details{margin-top:20px;border-top:2px dashed #c7bbaa;padding-top:15px}summary{cursor:pointer;font:italic 24px Georgia}details label{display:block;margin:16px 0 6px}input,textarea{max-width:100%}textarea{width:100%;padding:9px;font:inherit}#stub{position:static;width:100%;height:auto;touch-action:auto;cursor:auto;margin:12px 0}.actions{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}.actions button,#savedList button{background:#e9e1d4;color:#293856;text-decoration:none}#notice{font-size:14px;margin-top:8px}#manualLink{width:100%}#savedList button{display:block;margin:8px 0}.saved-row{display:flex;align-items:center;gap:8px}.saved-row button:first-child{flex:1;text-align:left}main{position:relative}#gear{position:absolute;right:12px;top:10px;font-size:22px;background:transparent;color:#293856;padding:6px 10px}dialog{width:min(92vw,400px);border:1px solid #c6bbad;border-radius:16px;padding:24px;color:#293856;background:#fffaf1}dialog::backdrop{background:#17223777}dialog header{display:flex;justify-content:space-between;align-items:center}dialog h2{margin:0;font:italic 30px Georgia}dialog label{display:block;margin:12px 0;text-transform:none;letter-spacing:normal;font-size:15px}dialog input:not([type=checkbox]),dialog select{display:block;width:100%;padding:9px;margin-top:4px}dialog p{font-size:14px}dialog [hidden]{display:none}</style><main><button id="gear" aria-label="Open settings" title="Settings" onclick="settings.showModal()">⚙</button><dialog id="settings" aria-labelledby="settingsTitle"><header><h2 id="settingsTitle">Settings</h2><button onclick="settings.close()" aria-label="Close settings">✕</button></header><h3>Account</h3><p id="accountEmail">Signed out</p><form id="loginForm"><label id="emailLabel">Email<input id="email" type="email" autocomplete="username" required></label><label>Password<input id="pass" type="password" autocomplete="current-password" required></label><button id="authSubmit">Sign in</button><button type="button" id="recover">Forgot password?</button></form><div id="accountTools" hidden><button id="editPassword">Change password</button><button id="signout">Sign out</button></div><p id="authStatus" role="status"></p><h3>On this device</h3><label>Default date setting<select id="defaultMode"><option>Together</option><option>FaceTime</option></select></label><label><input id="quickReveal" type="checkbox" checked> Show Reveal all button</label></dialog><small>Ryan & Lillyan · 🐧 ♡ 🦖</small><h1>Scratch-Off Date</h1><p>Scratch each strip to piece together tonight’s date, in person or over FaceTime.</p><fieldset id="modes"><legend>Date setting</legend><label><input type="radio" name="mode" value="Together" checked> Together</label> <label><input type="radio" name="mode" value="FaceTime"> FaceTime</label></fieldset><div id="cards"></div><button id="deal">Draw a new date</button><button id="show">Reveal all</button><div class="actions"><button id="shareTicket">Share this ticket</button><button id="saveTicket">Save for date night</button></div><input id="manualLink" aria-label="Copy this ticket link" readonly hidden><div role="status" id="notice"></div><details id="cloud"><summary>Our shared dates</summary><button id="cloudLogin" onclick="settings.showModal()">Sign in through Settings</button><div id="sharedTools" hidden><button id="pushDate">Save current ticket for both of us</button><button id="refreshDates">Refresh list</button><div id="cloudList"></div></div><p id="cloudStatus" role="status"></p></details><details id="shelf"><summary>Saved on this device</summary><div id="savedList"></div></details><details id="memory" hidden><summary>Make a ticket stub</summary><label for="photo0">First bite photo (optional)</label><input id="photo0" type="file" accept="image/*"><span id="status0" role="status"></span><label for="photo1">Main event photo (optional)</label><input id="photo1" type="file" accept="image/*"><span id="status1" role="status"></span><label for="photo2">Sweet ending photo (optional)</label><input id="photo2" type="file" accept="image/*"><span id="status2" role="status"></span><label for="caption">Our caption</label><textarea id="caption" maxlength="200" placeholder="The moment we want to remember…"></textarea><canvas id="stub" width="800" height="600" aria-label="Ticket stub preview"></canvas><button id="download">Download ticket PNG</button></details><footer style="margin-top:14px;font:11px system-ui;color:#686875">v1.5.0</footer></main><script>
+const decks=[
+['First bite','Pick a snack for each other.','Make mugs of hot chocolate.','Give your favorite dessert a dramatic food review.','Build a snack plate from what you have.'],
+['Main event','Trade three songs and play them for each other.','Draw Penguin and Lil Dino on their dream vacation.','Stage a Broadway lip-sync battle.','Each pick a childhood photo and tell its story.','Take turns directing a five-photo scavenger hunt.','Invent a ridiculous movie plot one sentence at a time.'],
+['Sweet ending','Take a selfie or screenshot for the board.','Choose a song to remember tonight by.','Each name the moment that made you laugh hardest.','Write each other a one-sentence review of the date.']];
+const remote=[
+['First bite','Bring a snack to the call and give it a five-star review.','Make cocoa in your own kitchens.','Find a snack that reminds you of each other.'],
+['Main event','Give each other a three-item scavenger hunt around your rooms.','Perform a Broadway duet one verse at a time.','Take turns showing a childhood photo and telling its story.','Draw each other on paper and reveal on three.'],
+['Sweet ending','Pose for a FaceTime screenshot.','Send a song for the other to play after the call.','Text each other your funniest quote from tonight.']];
+const previous=[];let stamp;
+const slots=Array.from(document.querySelectorAll('input[type=file]'),(input,index)=>({input,status:document.getElementById('status'+index),picture:null,token:0,busy:false}));
+function mode(){return modes.querySelector(':checked').value}
+modes.onchange=()=>draw();
+let savedId=null;const prefix='scratch-date.ticket.';
+let cloudRecord=null;
+function draw(record=null){cloudRecord=null;savedId=null;notice.textContent='';manualLink.hidden=true;saveTicket.textContent='Save for date night';if(record){modes.querySelector('input[value="'+record.mode+'"]').checked=true}memory.hidden=true;memory.open=false;caption.value='';for(const slot of slots){slot.input.value='';slot.data='';slot.picture=null;slot.status.textContent='';slot.token++;slot.busy=false}download.disabled=false;stamp=new Date(record?.time??Date.now());cards.replaceChildren();(mode()==='Together'?decks:remote).forEach(([label,...ideas],index)=>{
+const pool=ideas.filter(idea=>idea!==previous[index]);
+const idea=record?.ideas[index]??pool[Math.floor(Math.random()*pool.length)];previous[index]=idea;
+const section=document.createElement('section');section.innerHTML='<label></label><article><span></span><canvas width="600" height="120"></canvas></article>';cards.append(section);
+section.querySelector('label').textContent=label;const answer=section.querySelector('span');answer.textContent=idea;answer.setAttribute('aria-hidden','true');
+const foil=section.querySelector('canvas'),ctx=foil.getContext('2d');foil.tabIndex=0;foil.setAttribute('role','button');foil.setAttribute('aria-label','Reveal '+label);
+function reveal(){answer.removeAttribute('aria-hidden');foil.remove();persist();if(!cards.querySelector('canvas')){memory.hidden=false;paint()}}
+foil.reveal=reveal;foil.onkeydown=e=>{if(['Enter',' '].includes(e.key)){e.preventDefault();reveal()}};
+const gradient=ctx.createLinearGradient(0,0,600,110);gradient.addColorStop(0,'#8da2b3');gradient.addColorStop(.46,'#e1e8e6');gradient.addColorStop(1,'#97adbc');ctx.fillStyle=gradient;ctx.fillRect(0,0,600,120);ctx.fillStyle='#344658';ctx.textAlign='center';ctx.font='bold 20px monospace';ctx.fillText('✧  SCRATCH HERE  ✧',300,68);
+ctx.globalCompositeOperation='destination-out';ctx.lineWidth=44;ctx.lineCap='round';let last=null;const visited=new Set();
+function scratch(e){const r=foil.getBoundingClientRect(),x=(e.clientX-r.left)*600/r.width,y=(e.clientY-r.top)*120/r.height;ctx.beginPath();ctx.moveTo(last?.x??x-.1,last?.y??y);ctx.lineTo(x,y);ctx.stroke();last={x,y};visited.add(Math.floor(x/32)+','+Math.floor(y/30));if(visited.size>=14)reveal()}
+foil.onpointerdown=e=>{foil.setPointerCapture(e.pointerId);scratch(e)};foil.onpointermove=e=>{if(last)scratch(e)};foil.onpointerup=foil.onpointercancel=()=>last=null;
+})
+if(record){caption.value=record.caption||'';record.open?.forEach((open,i)=>{if(open)cards.children[i].querySelector('canvas').reveal()});savedId=record.id||null;
+(record.photos||[]).forEach((src,i)=>{if(src)restorePhoto(slots[i],src)});if(savedId)saveTicket.textContent='Unsave this date';if(!memory.hidden)paint()}}
+deal.onclick=()=>draw();show.onclick=()=>cards.querySelectorAll('canvas').forEach(c=>c.reveal());
+function paint(){
+ const ctx=stub.getContext('2d');const lines=[];
+ function paragraph(value,font,color,gap){
+ ctx.font=font;let line='';
+ for(const word of value.trim().split(/\s+/)){
+ if(line && ctx.measureText(line+' '+word).width>700){lines.push([line,font,color,gap]);line=''}
+ for(const ch of (line?' ':'')+word){if(ctx.measureText(line+ch).width>700){lines.push([line,font,color,gap]);line=''}line+=ch}}
+ lines.push([line,font,color,gap])}
+ const labels=['FIRST BITE','MAIN EVENT','SWEET ENDING'];
+ previous.forEach((idea,i)=>{paragraph(labels[i],'bold 18px sans-serif','#80605c',34);paragraph(idea,'29px Georgia','#293856',38);if(slots[i].picture){const img=slots[i].picture;lines.push([img,null,null,Math.ceil(Math.min(350,704*img.height/img.width))+25])}});
+ if(caption.value.trim()){paragraph('OUR CAPTION','bold 18px sans-serif','#80605c',38);paragraph(caption.value,'italic 29px Georgia','#293856',38)}
+ stub.height=225+lines.reduce((sum,row)=>sum+row[3],0);
+ ctx.fillStyle='#fff8e9';ctx.fillRect(0,0,800,stub.height);ctx.fillStyle='#293856';ctx.fillRect(0,0,800,125);ctx.fillStyle='white';ctx.font='italic 47px Georgia';ctx.fillText('Ryan & Lillyan',46,60);ctx.font='21px sans-serif';ctx.fillText(mode()+'   ·   '+stamp.toLocaleDateString(undefined,{dateStyle:'long'}),48,100);
+ let y=155;
+ ctx.strokeStyle='#af9c90';ctx.setLineDash([8,8]);ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(800,y);ctx.stroke();
+ for(const [line,font,color,gap] of lines){if(!font){const scale=Math.min(704/line.width,350/line.height);const w=line.width*scale,h=line.height*scale;ctx.drawImage(line,(800-w)/2,y+15,w,h);y+=h+25;continue}y+=gap;ctx.fillStyle=color;ctx.font=font;ctx.fillText(line,48,y)}}
+caption.oninput=()=>{paint();persist()};
+for(const slot of slots)slot.input.onchange=async()=>{
+ const token=++slot.token,file=slot.input.files[0];slot.picture=null;slot.busy=!!file;slot.status.textContent='';download.disabled=slots.some(s=>s.busy);paint();if(!file)return;
+ const url=URL.createObjectURL(file);
+ try{const img=new Image();img.src=url;await img.decode();if(slot.token===token){const thumb=document.createElement('canvas');const ratio=Math.min(1,900/Math.max(img.width,img.height));thumb.width=Math.max(1,Math.round(img.width*ratio));thumb.height=Math.max(1,Math.round(img.height*ratio));thumb.getContext('2d').drawImage(img,0,0,thumb.width,thumb.height);slot.data=thumb.toDataURL('image/webp',0.78);slot.picture=img;paint();persist()}}
+ catch{if(slot.token===token)slot.status.textContent='Try a JPEG, PNG, or WebP photo.'}
+ finally{URL.revokeObjectURL(url);if(slot.token===token){slot.busy=false;download.disabled=slots.some(s=>s.busy)}}};
+download.onclick=()=>{paint();const a=document.createElement('a');a.href=stub.toDataURL('image/png');a.download='date-ticket-'+stamp.getTime()+'.png';a.click()};
+async function restorePhoto(slot,src){
+ const token=++slot.token;slot.data=src;slot.busy=true;download.disabled=true;
+ try{const img=new Image();img.src=src;await img.decode();if(token===slot.token){slot.picture=img;paint()}}
+ catch{if(token===slot.token)slot.status.textContent='Could not display saved photo.'}
+ finally{if(token===slot.token){slot.busy=false;download.disabled=slots.some(s=>s.busy)}}}
+function persist(){
+ if(!savedId)return false;
+ const record={id:savedId,time:+stamp,mode:mode(),ideas:previous.slice(),open:Array.from(cards.children,c=>!c.querySelector('canvas')),photos:slots.map(s=>s.data||''),caption:caption.value};
+ try{localStorage.setItem(prefix+savedId,JSON.stringify(record));return true}
+ catch{notice.textContent='Could not save these changes. Check browser storage or download your ticket PNG.';return false}}
+saveTicket.onclick=()=>{if(savedId){unsave(savedId);return}savedId??=crypto.randomUUID();if(persist()){saveTicket.textContent='Unsave this date';notice.textContent='Saved on this device. Future reveals, photos, and caption edits save automatically.';listTickets()}else{savedId=null}};
+function unsave(id){
+ try{localStorage.removeItem(prefix+id)}catch{notice.textContent='Could not remove the saved ticket. Please try again.';return}
+ if(savedId===id){savedId=null;saveTicket.textContent='Save for date night'}
+ notice.textContent='Ticket removed from Saved tickets.';listTickets()
+}
+function listTickets(){savedList.replaceChildren();try{const tickets=Object.keys(localStorage).filter(k=>k.startsWith(prefix)).map(k=>JSON.parse(localStorage.getItem(k))).sort((a,b)=>b.time-a.time);
+ for(const t of tickets){const b=document.createElement('button');b.textContent=t.mode+' · '+new Date(t.time).toLocaleString()+' · '+t.open.filter(Boolean).length+'/3 revealed';b.onclick=()=>{draw(t);shelf.open=false};const row=document.createElement('div');row.className='saved-row';const remove=document.createElement('button');remove.textContent='Unsave';remove.setAttribute('aria-label','Unsave '+b.textContent);remove.onclick=()=>unsave(t.id);row.append(b,remove);savedList.append(row)}
+ if(!tickets.length)savedList.textContent='Your saved dates will appear here.'}catch{savedList.textContent='Saved tickets are unavailable in this browser.'}}
+shelf.ontoggle=()=>{if(shelf.open)listTickets()};
+shareTicket.onclick=async()=>{
+ if(!/^https?:$/.test(location.protocol)){notice.textContent='Open your Netlify site to share a ticket link.';return}
+ const deck=mode()==='Together'?decks:remote;
+ const url=new URL(location.href);url.hash='ticket=v1-'+(deck===decks?'t':'f')+'-'+previous.map((v,i)=>deck[i].indexOf(v)).join('-');
+ try{if(navigator.share){await navigator.share({title:'Scratch-Off Date',url:url.href});return}
+ await navigator.clipboard.writeText(url.href);notice.textContent='Ticket link copied.'}
+ catch(error){if(error.name==='AbortError')return;manualLink.hidden=false;manualLink.value=url.href;manualLink.select();notice.textContent='Copy this link to share your covered ticket.'}};
+function start(){const match=/^#ticket=v1-([tf])-(\d+)-(\d+)-(\d+)$/.exec(location.hash);
+ if(match){const deck=match[1]==='t'?decks:remote;const ideas=deck.map((d,i)=>+match[i+2]>0&&d[+match[i+2]]);
+ if(ideas.every(Boolean)){draw({mode:deck===decks?'Together':'FaceTime',ideas});return}}
+ draw();if(location.hash.startsWith('#ticket='))notice.textContent='This ticket link is invalid. A fresh date has been drawn.'}
+try{defaultMode.value=localStorage.getItem('date.defaultMode')==='FaceTime'?'FaceTime':'Together';modes.querySelector('input[value="'+defaultMode.value+'"]').checked=true;quickReveal.checked=localStorage.getItem('date.quickReveal')!=='off'}catch{}
+show.hidden=!quickReveal.checked;
+defaultMode.onchange=()=>{try{localStorage.setItem('date.defaultMode',defaultMode.value)}catch{}};
+quickReveal.onchange=()=>{show.hidden=!quickReveal.checked;try{localStorage.setItem('date.quickReveal',quickReveal.checked?'on':'off')}catch{}};
+start();window.addEventListener('hashchange',start);
+const apiPath='/.netlify/functions/dates';
+async function api(query,method='GET',body){
+ const response=await fetch(apiPath+'?'+query,{method,credentials:'same-origin',cache:'no-store',...(method==='GET'?{}:{headers:{'Content-Type':'application/json'},body:JSON.stringify(body||{})})});
+ if(!response.headers.get('content-type')?.includes('application/json'))throw Error('Deploy the Netlify function to enable shared dates.');
+ const data=await response.json();
+ if(!response.ok){if(response.status===401){sharedTools.hidden=true;cloudLogin.hidden=false;cloudList.replaceChildren()}throw Error(data)}
+ return data
+}
+async function action(fn){try{await fn()}catch(e){cloudStatus.textContent=e.message}}
+async function listShared(){
+ const rows=await api('action=list');cloudLogin.hidden=true;sharedTools.hidden=false;cloudList.replaceChildren();
+ for(const row of rows.sort((a,b)=>b.time-a.time)){
+ const line=document.createElement('p'),open=document.createElement('button'),remove=document.createElement('button');
+ open.textContent=row.mode+' · '+new Date(row.time).toLocaleString();
+ open.onclick=()=>action(async()=>{const item=await api('id='+row.id);draw({...item.ticket,id:null});cloudRecord={id:row.id,revision:item.revision};cloudStatus.textContent='Opened. Save again after making changes.'});
+ remove.textContent='Remove for both of us';remove.onclick=()=>action(async()=>{if(!confirm('Remove this ticket and its photos from your shared collection?'))return;await api('id='+row.id,'DELETE');if(cloudRecord?.id===row.id)cloudRecord=null;await listShared();cloudStatus.textContent='Removed from the shared collection.'});
+ line.append(open,remove);cloudList.append(line)}
+ if(!rows.length)cloudList.textContent='No shared dates yet.'
+}
+cloud.ontoggle=()=>{if(cloud.open)action(listShared)};
+refreshDates.onclick=()=>action(listShared);
+pushDate.onclick=()=>action(async()=>{
+ if(slots.some(s=>s.busy))throw Error('Wait for the photos to finish loading.');
+ const snapshot=stamp,id=cloudRecord?.id||crypto.randomUUID();
+ const ticket={id,time:+stamp,mode:mode(),ideas:previous.slice(),open:Array.from(cards.children,c=>!c.querySelector('canvas')),photos:slots.map(s=>s.data||''),caption:caption.value};
+ pushDate.disabled=true;
+ try{const result=await api('id='+id,'PUT',{ticket,revision:cloudRecord?.revision});
+ if(stamp===snapshot)cloudRecord={id,revision:result.revision};
+ await listShared();cloudStatus.textContent='Saved for both of you. Save again after editing.'}
+ finally{pushDate.disabled=false}
+});
+</script><script src="./account.js" defer></script></html>
