@@ -12,9 +12,9 @@ function date(day){return new Date(day+'T12:00:00').toLocaleDateString(undefined
 function entry(item){const article=node('article','');article.append(node('small',item.author+' · '+new Date(item.time).toLocaleDateString()));if(item.photo)article.append(image(item.photo,'Additional date photo'));if(item.comment)article.append(node('p',item.comment));return article}
 async function render(){
  const token=++generation,id=location.hash.slice(1);
- el('newMemory').hidden=true;el('gallery').replaceChildren();el('page').hidden=true;el('loginLink').hidden=true;el('status').textContent='Opening scrapbook…';el('feedback').textContent='';form.reset();draftId=crypto.randomUUID();
+ el('openMemory').hidden=true;el('gallery').replaceChildren();el('page').hidden=true;el('loginLink').hidden=true;el('status').textContent='Opening scrapbook…';el('feedback').textContent='';form.reset();draftId=crypto.randomUUID();
  try{
- if(!id){const pages=await request();if(token!==generation)return;el('newMemory').hidden=false;el('status').textContent=pages.length?'':'Start with New memory, or add a completed ticket from its stub.';
+ if(!id){const pages=await request();if(token!==generation)return;el('openMemory').hidden=false;el('status').textContent=pages.length?'':'Tap + to create a memory, or add a completed ticket from its stub.';
  for(const item of pages.sort((a,b)=>b.day.localeCompare(a.day))){const link=node('a','');link.className='panel page-link';link.href='#'+item.id;link.append(node('small',date(item.day)+' · '+item.mode),node('h2',item.title));el('gallery').append(link);if(item.hasCover)request({id:item.id,cover:'1'}).then(src=>{if(src&&link.isConnected)link.prepend(image(src,'Cover photo'))}).catch(()=>{})}return}
  const page=await request({id});if(token!==generation)return;
  const remove=el('deletePage');remove.disabled=false;
@@ -42,6 +42,8 @@ window.addEventListener('hashchange',render);render();
 const newForm=el('newForm');let newId=crypto.randomUUID();function resetDay(){const now=new Date();newForm.elements.day.value=new Date(+now-now.getTimezoneOffset()*60000).toISOString().slice(0,10)}resetDay();
 newForm.onsubmit=async event=>{
  event.preventDefault();const button=newForm.querySelector('button');button.disabled=true;el('newStatus').textContent='Saving memory…';
- try{const {title,day,caption,photo}=newForm.elements;const id=newId;const data={kind:'memory',title:title.value.trim(),day:day.value,caption:caption.value.trim(),photo:await photoData(photo.files[0])};if(!data.title)throw Error('Give the page a title.');await request({id},data,'PUT');newId=crypto.randomUUID();newForm.reset();resetDay();el('newStatus').textContent='';el('newMemory').open=false;location.hash=id}
+ try{const {title,day,caption,photo}=newForm.elements;const id=newId;const data={kind:'memory',title:title.value.trim(),day:day.value,caption:caption.value.trim(),photo:await photoData(photo.files[0])};if(!data.title)throw Error('Give the page a title.');await request({id},data,'PUT');newId=crypto.randomUUID();newForm.reset();resetDay();el('newStatus').textContent='';el('newMemory').close();location.hash=id}
  catch(e){el('newStatus').textContent=e.message}finally{button.disabled=false}
 };
+el('openMemory').onclick=()=>{el('newMemory').showModal();newForm.elements.namedItem('title').focus()};
+el('closeMemory').onclick=()=>el('newMemory').close();
