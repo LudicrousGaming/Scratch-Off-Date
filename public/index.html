@@ -1,12 +1,70 @@
-<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png"><meta name="apple-mobile-web-app-title" content="Scratch-Off Date"><title>Scratch-Off Date</title><meta name="theme-color" content="#f3efe7"><script src="./appearance.js"></script><link rel="stylesheet" href="./app.css"><main><div class="mast"><small>Ryan &amp; Lillyan · 🐧 ♡ 🦖</small><nav aria-label="App navigation"><a href="./idea-jar.html">Idea Jar ↗</a><button id="gear" aria-label="Open settings" title="Settings" onclick="settings.showModal()">⚙</button></nav></div><dialog id="settings" aria-labelledby="settingsTitle"><header><h2 id="settingsTitle">Settings</h2><button onclick="settings.close()" aria-label="Close settings">✕</button></header><h3>Account</h3><p id="accountEmail">Signed out</p><form id="loginForm"><label id="emailLabel">Email<input id="email" type="email" autocomplete="username" required></label><label>Password<input id="pass" type="password" autocomplete="current-password" required></label><button id="authSubmit">Sign in</button><button type="button" id="recover">Forgot password?</button></form><div id="accountTools" hidden><button id="editPassword">Change password</button><button id="signout">Sign out</button></div><p id="authStatus" role="status"></p><h3>On this device</h3><label>Appearance<select id="appearance"><option value="device">Use device setting</option><option value="light">Light</option><option value="dark">Dark</option></select></label><label>Default date setting<select id="defaultMode"><option>Together</option><option>FaceTime</option></select></label><label><input id="localDates" type="checkbox"> Show device-only saves</label><label><input id="quickReveal" type="checkbox" checked> Show Reveal all button</label><nav aria-label="App information" style="border-top:1px solid var(--line);margin-top:16px"><a href="./about.html" style="color:var(--accent);padding:12px 0">About &amp; patch notes →</a></nav></dialog><h1>Scratch-Off Date</h1><p>Scratch each strip to piece together tonight’s date, in person or over FaceTime.</p><div class="workspace"><div class="ticket panel"><fieldset id="modes"><legend>Date setting</legend><label><input type="radio" name="mode" value="Together" checked> Together</label> <label><input type="radio" name="mode" value="FaceTime"> FaceTime</label></fieldset><div id="cards"></div><button id="deal">Draw a new date</button><button id="show">Reveal all</button><div class="actions"><button id="shareTicket">Share this ticket</button><button id="pushDate" hidden>Save to shared dates</button></div><input id="manualLink" aria-label="Copy this ticket link" readonly hidden><div role="status" id="notice"></div></div><aside class="collection panel"><h2>My collection</h2><details id="cloud"><summary>Our shared dates</summary><button id="cloudLogin" onclick="settings.showModal()">Sign in through Settings</button><div id="sharedTools" hidden><button id="refreshDates">Refresh list</button><div id="cloudList"></div></div><p id="cloudStatus" role="status"></p></details><details id="shelf" hidden><summary>Saved on this device</summary><button id="saveTicket">Save on this device</button><div id="savedList"></div></details><details id="memory" hidden><summary>Make a ticket stub</summary><label for="photo0">First bite photo (optional)</label><input id="photo0" type="file" accept="image/*"><span id="status0" role="status"></span><label for="photo1">Main event photo (optional)</label><input id="photo1" type="file" accept="image/*"><span id="status1" role="status"></span><label for="photo2">Sweet ending photo (optional)</label><input id="photo2" type="file" accept="image/*"><span id="status2" role="status"></span><label for="caption">Our caption</label><textarea id="caption" maxlength="200" placeholder="The moment we want to remember…"></textarea><canvas id="stub" width="800" height="600" aria-label="Ticket stub preview"></canvas><button id="download">Download ticket PNG</button></details></aside></div></main><script>
-const decks=[
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png"><meta name="apple-mobile-web-app-title" content="Scratch-Off Date"><title>Scratch-Off Date</title><meta name="theme-color" content="#f3efe7"><script src="./appearance.js"></script><link rel="stylesheet" href="./app.css"><main><div class="mast"><small>Ryan &amp; Lillyan · 🐧 ♡ 🦖</small><nav aria-label="App navigation"><a href="./idea-jar.html">Idea Jar ↗</a><button id="gear" aria-label="Open settings" title="Settings" onclick="settings.showModal()">⚙</button></nav></div><dialog id="settings" aria-labelledby="settingsTitle"><header><h2 id="settingsTitle">Settings</h2><button onclick="settings.close()" aria-label="Close settings">✕</button></header><h3>Account</h3><p id="accountEmail">Signed out</p><form id="loginForm"><label id="emailLabel">Email<input id="email" type="email" autocomplete="username" required></label><label>Password<input id="pass" type="password" autocomplete="current-password" required></label><button id="authSubmit">Sign in</button><button type="button" id="recover">Forgot password?</button></form><div id="accountTools" hidden><button id="editPassword">Change password</button><button id="signout">Sign out</button></div><p id="authStatus" role="status"></p><h3>On this device</h3><label>Appearance<select id="appearance"><option value="device">Use device setting</option><option value="light">Light</option><option value="dark">Dark</option></select></label><label>Default date setting<select id="defaultMode"><option>Together</option><option>FaceTime</option></select></label><label><input id="localDates" type="checkbox"> Show device-only saves</label><label><input id="quickReveal" type="checkbox" checked> Show Reveal all button</label><nav aria-label="App information" style="border-top:1px solid var(--line);margin-top:16px"><a href="./about.html" style="color:var(--accent);padding:12px 0">About &amp; patch notes →</a></nav></dialog><h1>Scratch-Off Date</h1><p>Scratch each strip to piece together tonight’s date, in person or over FaceTime.</p><div class="workspace"><div class="ticket panel"><fieldset id="modes"><legend>Date setting</legend><label><input type="radio" name="mode" value="Together" checked> Together</label> <label><input type="radio" name="mode" value="FaceTime"> FaceTime</label></fieldset><div id="cards"></div><button id="deal">Draw a new date</button><button id="show">Reveal all</button><div class="actions"><button id="shareTicket">Share this ticket</button><button id="pushDate" hidden>Save to shared dates</button></div><input id="manualLink" aria-label="Copy this ticket link" readonly hidden><div role="status" id="notice"></div></div><aside class="collection panel"><h2>My collection</h2><details id="cloud"><summary>Our shared dates</summary><button id="cloudLogin" onclick="settings.showModal()">Sign in through Settings</button><div id="sharedTools" hidden><button id="refreshDates">Refresh list</button><div id="cloudList"></div></div><p id="cloudStatus" role="status"></p></details><details id="shelf" hidden><summary>Saved on this device</summary><button id="saveTicket">Save on this device</button><div id="savedList"></div></details><details id="memory" hidden><summary>Make a ticket stub</summary><label for="photo0">Opening act photo (optional)</label><input id="photo0" type="file" accept="image/*"><span id="status0" role="status"></span><label for="photo1">Main event photo (optional)</label><input id="photo1" type="file" accept="image/*"><span id="status1" role="status"></span><label for="photo2">Sweet ending photo (optional)</label><input id="photo2" type="file" accept="image/*"><span id="status2" role="status"></span><label for="caption">Our caption</label><textarea id="caption" maxlength="200" placeholder="The moment we want to remember…"></textarea><canvas id="stub" width="800" height="600" aria-label="Ticket stub preview"></canvas><button id="download">Download ticket PNG</button></details></aside></div></main><script>
+const originalTogether=[
 ['First bite','Pick a snack for each other.','Make mugs of hot chocolate.','Give your favorite dessert a dramatic food review.','Build a snack plate from what you have.'],
 ['Main event','Trade three songs and play them for each other.','Draw Penguin and Lil Dino on their dream vacation.','Stage a Broadway lip-sync battle.','Each pick a childhood photo and tell its story.','Take turns directing a five-photo scavenger hunt.','Invent a ridiculous movie plot one sentence at a time.'],
 ['Sweet ending','Take a selfie or screenshot for the board.','Choose a song to remember tonight by.','Each name the moment that made you laugh hardest.','Write each other a one-sentence review of the date.']];
-const remote=[
+const originalFaceTime=[
 ['First bite','Bring a snack to the call and give it a five-star review.','Make cocoa in your own kitchens.','Find a snack that reminds you of each other.'],
 ['Main event','Give each other a three-item scavenger hunt around your rooms.','Perform a Broadway duet one verse at a time.','Take turns showing a childhood photo and telling its story.','Draw each other on paper and reveal on three.'],
 ['Sweet ending','Pose for a FaceTime screenshot.','Send a song for the other to play after the call.','Text each other your funniest quote from tonight.']];
+const decks=[
+  [
+    "Opening act",
+    "Camera-roll cold open: Each show a photo that needs an explanation. Let the other person guess what happened before you tell the story.",
+    "Walkout music: You’re both entering a room in slow motion. Name the song you’d give the other person and hum the first three seconds of their entrance.",
+    "Table read: Say “I saved you a seat” like a detective. Your partner says it like a Broadway lead. Swap roles and try the line again.",
+    "Pick a picture of the two of you. Zoom in on one tiny detail and tell the other person why you noticed it.",
+    "Trade opening lines: Each introduce the other as tonight’s guest on a talk show. Include one oddly specific thing they’re qualified to discuss.",
+    "Find the nearest ordinary object. Give it a fancy museum title and tell your partner why historians would be thrilled to find it."
+  ],
+  [
+    "Main event",
+    "Dinner with the Critics: Ryan interviews Lillyan about the date so far as if she’s a celebrity guest. Film one minute, switch roles, and give Ryan the final verdict.",
+    "Same Day, Two Stories: Tell the story of your most recent hello, starting ten minutes before you saw each other. Switch narrators at the moment you met.",
+    "Make a silent movie on one phone: one of you discovers an invisible penguin in the room. Shoot three short clips, then let the other person narrate the playback.",
+    "Cast a musical about the last drive between Harding and Ouachita. Name the opening number, the gas-station solo, and the duet when you finally see each other.",
+    "Make an audio postcard for your next long-distance night. Each record twenty seconds describing where you’re sitting and one thing you wish you could bottle up.",
+    "Photo booth: Set a phone timer for three portraits together: serious law partners, rival Broadway stars, and Penguin meeting Lil Dino. Pick one for the stub."
+  ],
+  [
+    "Sweet ending",
+    "Roll credits: Give tonight a movie title and award one credit each, like “Best Accidental One-Liner.” Put all three on your ticket stub.",
+    "Take a picture from where you’re sitting, exactly as it is. Caption it with one thing the camera missed.",
+    "Write a six-word review of the date on your phone. Read both aloud and put your favorite one on the stub.",
+    "Freeze-frame: Recreate the exact faces you made at the funniest moment tonight. Take one photo before either of you breaks.",
+    "Record a ten-second sign-off together: “Reporting from ___, this is Ryan and Lillyan.” Fill the blank with a very official name for wherever you are.",
+    "Finish this sentence for each other: “When I think about tonight on the drive home, I’m going to remember ___.” Get as specific as you can."
+  ]
+];
+const remote=[
+  [
+    "Opening act",
+    "Unexplained evidence: Show one strange photo from your camera roll. Give the other person ten seconds to inspect it before you explain.",
+    "Open on location: Point the camera at one small detail just outside the usual FaceTime frame. Tell the story of how it got there.",
+    "Tonight’s marquee: Each invent a wildly dramatic Broadway title for what you were doing five minutes before the call. Announce them in your best theater voice.",
+    "Send one Penguin or Dino sticker that captures your day. Tell the other person the exact moment that earned it.",
+    "Cold read: Each describe the call as a weather forecast. Start with “Current conditions at Harding…” or “Current conditions at Ouachita…”",
+    "Choose one sound in your room the microphone usually misses. Bring the phone close, let the other person listen, then show the source."
+  ],
+  [
+    "Main event",
+    "Teleparty Court: Pitch one movie each in thirty seconds. Guess the other movie’s runtime before looking it up. Closest guess picks tonight’s movie. Tie? Flip a coin.",
+    "Double Feature: Lillyan picks a musical trailer and Ryan picks a movie trailer. Count down to watch each together. Which one earned a full watch?",
+    "Director’s Commentary: Each open a photo of the two of you. Take turns telling the story of the thirty seconds before the shutter clicked.",
+    "Trade campus broadcasts: Each deliver a thirty-second news report about one real thing that happened today. The other gets one follow-up question as the studio anchor.",
+    "Give each other a three-stop phone tour: something you use daily, something you brought from home, and something with a story the other person hasn’t heard.",
+    "Build a two-song intermission. Each choose one song for the other, play a minute of each together, and explain the exact line or sound that made you pick it."
+  ],
+  [
+    "Sweet ending",
+    "Text each other the funniest sentence from tonight with zero context. Use the two texts as the caption for your ticket.",
+    "Screenshot on three: Each pose like you just won an award for something that happened on the call. Name the awards before you hang up.",
+    "Record a five-second voice memo for each other to play on tomorrow’s walk. Start with “Live from last night…”",
+    "Choose the thumbnail for tonight’s imaginary episode. Pose on camera, take a screenshot, and give the episode a title together.",
+    "Each finish “If you were here right now, I’d show you ___.” Turn the camera and give each other one last look.",
+    "Put one line in your shared board under “Next visit”: the smallest thing from tonight’s call you want to do sitting next to each other."
+  ]
+];
 let jarIdeas=[];
 async function loadJar(){try{const r=await fetch('/.netlify/functions/dates?action=jar',{cache:'no-store',signal:AbortSignal.timeout(5000)});jarIdeas=r.ok?await r.json():[]}catch{jarIdeas=[]}}
 const previous=[];let stamp;
@@ -16,7 +74,7 @@ modes.onchange=()=>freshDraw();
 let savedId=null;const prefix='scratch-date.ticket.';
 let cloudRecord=null;
 function draw(record=null,preferJar=false){cloudRecord=null;savedId=null;notice.textContent='';manualLink.hidden=true;saveTicket.textContent='Save on this device';if(record){modes.querySelector('input[value="'+record.mode+'"]').checked=true}memory.hidden=true;memory.open=false;caption.value='';for(const slot of slots){slot.input.value='';slot.data='';slot.picture=null;slot.status.textContent='';slot.token++;slot.busy=false}download.disabled=false;stamp=new Date(record?.time??Date.now());cards.replaceChildren();(mode()==='Together'?decks:remote).forEach(([label,...ideas],index)=>{
-const personal=jarIdeas.filter(item=>item.mode===mode()&&item.section===label).map(item=>item.idea+' · Picked by '+item.picker);
+const personal=jarIdeas.filter(item=>item.mode===mode()&&(item.section==='First bite'?'Opening act':item.section)===label).map(item=>item.idea+' · Picked by '+item.picker);
 if(personal.length){ideas=preferJar||Math.random()<0.5?personal:[...ideas]}
 const pool=ideas.filter(idea=>idea!==previous[index]);
 const idea=record?.ideas[index]??(pool.length?pool[Math.floor(Math.random()*pool.length)]:ideas[0]);previous[index]=idea;
@@ -45,7 +103,7 @@ function paint(){
  if(line && ctx.measureText(line+' '+word).width>700){lines.push([line,font,color,gap]);line=''}
  for(const ch of (line?' ':'')+word){if(ctx.measureText(line+ch).width>700){lines.push([line,font,color,gap]);line=''}line+=ch}}
  lines.push([line,font,color,gap])}
- const labels=['FIRST BITE','MAIN EVENT','SWEET ENDING'];
+ const labels=['OPENING ACT','MAIN EVENT','SWEET ENDING'];
  previous.forEach((idea,i)=>{paragraph(labels[i],'bold 18px sans-serif','#80605c',34);paragraph(idea,'29px Georgia','#293856',38);if(slots[i].picture){const img=slots[i].picture;lines.push([img,null,null,Math.ceil(Math.min(350,704*img.height/img.width))+25])}});
  if(caption.value.trim()){paragraph('OUR CAPTION','bold 18px sans-serif','#80605c',38);paragraph(caption.value,'italic 29px Georgia','#293856',38)}
  stub.height=225+lines.reduce((sum,row)=>sum+row[3],0);
@@ -84,14 +142,14 @@ shelf.ontoggle=()=>{if(shelf.open)listTickets()};
 shareTicket.onclick=async()=>{
  if(!/^https?:$/.test(location.protocol)){notice.textContent='Open your Netlify site to share a ticket link.';return}
  const deck=mode()==='Together'?decks:remote;
- const url=new URL(location.href);url.searchParams.delete('jar');if(previous.some((v,i)=>!deck[i].includes(v)))url.hash='ticket=v2-'+encodeURIComponent(JSON.stringify([mode(),...previous]));else url.hash='ticket=v1-'+(deck===decks?'t':'f')+'-'+previous.map((v,i)=>deck[i].indexOf(v)).join('-');
+ const url=new URL(location.href);url.searchParams.delete('jar');url.hash='ticket=v2-'+encodeURIComponent(JSON.stringify([mode(),...previous]));
  try{if(navigator.share){await navigator.share({title:'Scratch-Off Date',url:url.href});return}
  await navigator.clipboard.writeText(url.href);notice.textContent='Ticket link copied.'}
  catch(error){if(error.name==='AbortError')return;manualLink.hidden=false;manualLink.value=url.href;manualLink.select();notice.textContent='Copy this link to share your covered ticket.'}};
 function start(){if(location.hash.startsWith('#ticket=v2-')){try{const [setting,...ideas]=JSON.parse(decodeURIComponent(location.hash.slice(11)));if(['FaceTime','Together'].includes(setting)&&ideas.length===3&&ideas.every(x=>typeof x==='string'&&x.length<=300)){draw({mode:setting,ideas});return}}catch{}}
 const match=/^#ticket=v1-([tf])-(\d+)-(\d+)-(\d+)$/.exec(location.hash);
- if(match){const deck=match[1]==='t'?decks:remote;const ideas=deck.map((d,i)=>+match[i+2]>0&&d[+match[i+2]]);
- if(ideas.every(Boolean)){draw({mode:deck===decks?'Together':'FaceTime',ideas});return}}
+ if(match){const deck=match[1]==='t'?originalTogether:originalFaceTime;const ideas=deck.map((d,i)=>+match[i+2]>0&&d[+match[i+2]]);
+ if(ideas.every(Boolean)){draw({mode:match[1]==='t'?'Together':'FaceTime',ideas});return}}
  draw();if(location.hash.startsWith('#ticket='))notice.textContent='This ticket link is invalid. A fresh date has been drawn.'}
 try{defaultMode.value=localStorage.getItem('date.defaultMode')==='FaceTime'?'FaceTime':'Together';modes.querySelector('input[value="'+defaultMode.value+'"]').checked=true;quickReveal.checked=localStorage.getItem('date.quickReveal')!=='off'}catch{}
 show.hidden=!quickReveal.checked;
