@@ -7,7 +7,7 @@ function render(user){
  emailLabel.hidden=choosing;email.required=!choosing;recover.hidden=choosing;
  pass.autocomplete=choosing?'new-password':'current-password';
  authSubmit.textContent=choosing?'Set password':'Sign in';
- cloudLogin.hidden=!!user;sharedTools.hidden=!user;
+ pushDate.hidden=!user;cloudLogin.hidden=!!user;sharedTools.hidden=!user;
 }
 async function run(task){try{authStatus.textContent='';await task()}catch(e){authStatus.textContent=e.message||'Please try again.'}}
 loginForm.onsubmit=e=>{e.preventDefault();run(async()=>{
