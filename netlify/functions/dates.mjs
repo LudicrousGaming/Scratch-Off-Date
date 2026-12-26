@@ -15,8 +15,10 @@ export default async function handler(req,context){
  if(method==='GET'){const {blobs}=await store.list({prefix});return reply((await Promise.all(blobs.map(b=>store.get(b.key,{type:'json'})))).filter(Boolean))}
  const input=await req.json();
  if(method==='DELETE'&&validId(input.id)){await store.delete(prefix+input.id);return reply(true)}
+ const cost=input.cost??(method==='POST'?0:null);if(!Number.isSafeInteger(cost)||cost<0||cost>1000000)return reply('Invalid cost',400);
+ if(method==='PATCH'&&validId(input.id)){const key=prefix+input.id,old=await store.getWithMetadata(key,{type:'json'});if(!old)return reply('Idea removed',404);const item={...old.data,cost};const result=await store.setJSON(key,item,{onlyIfMatch:old.etag});return result.modified?reply(item):reply('Idea changed. Refresh the jar.',409)}
  if(method!=='POST'||!['Ryan 🐧','Lillyan 🦖'].includes(input.picker)||!['Together','FaceTime'].includes(input.mode)||!['First bite','Main event','Sweet ending'].includes(input.section)||typeof input.idea!=='string'||!input.idea.trim()||input.idea.length>180)return reply('Invalid idea',400);
- const item={id:crypto.randomUUID(),picker:input.picker,mode:input.mode,section:input.section,idea:input.idea.trim()};await store.setJSON(prefix+item.id,item);return reply(item,201)
+ const item={id:crypto.randomUUID(),cost,picker:input.picker,mode:input.mode,section:input.section,idea:input.idea.trim()};await store.setJSON(prefix+item.id,item);return reply(item,201)
  }
  if(action==='list'&&method==='GET'){const {blobs}=await store.list({prefix:'ticket/'});return reply(await Promise.all(blobs.map(async b=>({id:b.key.slice(7),...(await store.getMetadata(b.key))?.metadata}))))}
  const id=url.searchParams.get('id');if(!validId(id))return reply('Invalid ticket',400);
