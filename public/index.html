@@ -1,12 +1,106 @@
 <!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png"><meta name="apple-mobile-web-app-title" content="Scratch-Off Date"><title>Scratch-Off Date</title><meta name="theme-color" content="#f3efe7"><script src="./appearance.js"></script><link rel="stylesheet" href="./app.css"><main><div class="mast"><small>Ryan &amp; Lillyan · 🐧 ♡ 🦖</small><nav aria-label="App navigation"><a href="./idea-jar.html">Idea Jar ↗</a><button id="gear" aria-label="Open settings" title="Settings" onclick="settings.showModal()">⚙</button></nav></div><dialog id="settings" aria-labelledby="settingsTitle"><header><h2 id="settingsTitle">Settings</h2><button onclick="settings.close()" aria-label="Close settings">✕</button></header><h3>Account</h3><p id="accountEmail">Signed out</p><form id="loginForm"><label id="emailLabel">Email<input id="email" type="email" autocomplete="username" required></label><label>Password<input id="pass" type="password" autocomplete="current-password" required></label><button id="authSubmit">Sign in</button><button type="button" id="recover">Forgot password?</button></form><div id="accountTools" hidden><button id="editPassword">Change password</button><button id="signout">Sign out</button></div><p id="authStatus" role="status"></p><h3>On this device</h3><label>Appearance<select id="appearance"><option value="device">Use device setting</option><option value="light">Light</option><option value="dark">Dark</option></select></label><label>Default date setting<select id="defaultMode"><option>Together</option><option>FaceTime</option></select></label><label><input id="localDates" type="checkbox"> Show device-only saves</label><label><input id="quickReveal" type="checkbox" checked> Show Reveal all button</label><nav aria-label="App information" style="border-top:1px solid var(--line);margin-top:16px"><a href="./about.html" style="color:var(--accent);padding:12px 0">About &amp; patch notes →</a></nav></dialog><h1>Scratch-Off Date</h1><p>Scratch each strip to piece together tonight’s date, in person or over FaceTime.</p><div class="workspace"><div class="ticket panel"><fieldset id="modes"><legend>Date setting</legend><label><input type="radio" name="mode" value="Together" checked> Together</label> <label><input type="radio" name="mode" value="FaceTime"> FaceTime</label></fieldset><div id="cards"></div><button id="deal">Draw a new date</button><button id="show">Reveal all</button><div class="actions"><button id="shareTicket">Share this ticket</button><button id="pushDate" hidden>Save to shared dates</button></div><input id="manualLink" aria-label="Copy this ticket link" readonly hidden><div role="status" id="notice"></div></div><aside class="collection panel"><h2>My collection</h2><details id="cloud"><summary>Our shared dates</summary><button id="cloudLogin" onclick="settings.showModal()">Sign in through Settings</button><div id="sharedTools" hidden><button id="refreshDates">Refresh list</button><div id="cloudList"></div></div><p id="cloudStatus" role="status"></p></details><details id="shelf" hidden><summary>Saved on this device</summary><button id="saveTicket">Save on this device</button><div id="savedList"></div></details><details id="memory" hidden><summary>Make a ticket stub</summary><label for="photo0">First bite photo (optional)</label><input id="photo0" type="file" accept="image/*"><span id="status0" role="status"></span><label for="photo1">Main event photo (optional)</label><input id="photo1" type="file" accept="image/*"><span id="status1" role="status"></span><label for="photo2">Sweet ending photo (optional)</label><input id="photo2" type="file" accept="image/*"><span id="status2" role="status"></span><label for="caption">Our caption</label><textarea id="caption" maxlength="200" placeholder="The moment we want to remember…"></textarea><canvas id="stub" width="800" height="600" aria-label="Ticket stub preview"></canvas><button id="download">Download ticket PNG</button></details></aside></div></main><script>
-const decks=[
+const originalTogether=[
 ['First bite','Pick a snack for each other.','Make mugs of hot chocolate.','Give your favorite dessert a dramatic food review.','Build a snack plate from what you have.'],
 ['Main event','Trade three songs and play them for each other.','Draw Penguin and Lil Dino on their dream vacation.','Stage a Broadway lip-sync battle.','Each pick a childhood photo and tell its story.','Take turns directing a five-photo scavenger hunt.','Invent a ridiculous movie plot one sentence at a time.'],
 ['Sweet ending','Take a selfie or screenshot for the board.','Choose a song to remember tonight by.','Each name the moment that made you laugh hardest.','Write each other a one-sentence review of the date.']];
-const remote=[
+const originalFaceTime=[
 ['First bite','Bring a snack to the call and give it a five-star review.','Make cocoa in your own kitchens.','Find a snack that reminds you of each other.'],
 ['Main event','Give each other a three-item scavenger hunt around your rooms.','Perform a Broadway duet one verse at a time.','Take turns showing a childhood photo and telling its story.','Draw each other on paper and reveal on three.'],
 ['Sweet ending','Pose for a FaceTime screenshot.','Send a song for the other to play after the call.','Text each other your funniest quote from tonight.']];
+const decks=[
+  [
+    "First bite",
+    "Split a quesadilla and pick a dipping sauce for each half.",
+    "Make toast two ways: one of you picks sweet toppings, the other savory.",
+    "Turn a boxed brownie mix into Lillyan’s bakery special with one pantry add-in.",
+    "Make a tiny batch of frosting together and put it on whatever you’ve got.",
+    "Bring your usual movie snack and trade the first bite.",
+    "Make two cups of cocoa. Whoever finds the smaller mug gets extra marshmallows.",
+    "Pick one bakery treat to split and save the name for a future visit.",
+    "Make a snack plate entirely from things already in the dorm or kitchen.",
+    "Build a sandwich together, taking turns choosing the next layer.",
+    "Make breakfast for date night, even if it’s just cereal in your favorite bowls.",
+    "Try the snack one of you always wanted in your childhood lunchbox.",
+    "Take your drinks outside and have the first few sips on the steps."
+  ],
+  [
+    "Main event",
+    "Hold Movie Night Court: pitch one movie each, then guess the runtime of the other pick. Closest guess wins. Flip a coin for a tie.",
+    "Take a walk and let Lillyan pick a Broadway song for the way out and Ryan pick the soundtrack home.",
+    "Make a one-minute news package about something ordinary nearby. One reports, the other films.",
+    "Bake something from a recipe Lillyan likes. Let her call the shots while Ryan handles the dishes.",
+    "Give each other a campus tour with just three stops: a favorite spot, a funny memory, and a place the other has never seen.",
+    "Browse a bookstore or your own shelves. Pick out the book you think the other would open first.",
+    "Take Penguin and Lil Dino on a photo tour: pose their stickers over three pictures from your afternoon.",
+    "Find a quiet place to read a short Psalm aloud. Each choose a line you’d like to carry into the week.",
+    "Put on a musical number Lillyan loves. Let her explain what’s happening in the scene before you watch it together.",
+    "Build a blanket nest, pick an old comfort movie, and stay there through the credits.",
+    "Take a short drive with no errands. Each choose two songs and one place to pull over and look around.",
+    "Find an old family or campus photo. Let the person who remembers it give the other a guided tour of the picture."
+  ],
+  [
+    "Sweet ending",
+    "Add one candid photo and the funniest sentence from tonight to your ticket stub.",
+    "Pick the picture that feels most like tonight and give it a caption only you two would understand.",
+    "Walk each other to the car the long way and point out one thing you usually walk past.",
+    "Record a ten-second closing broadcast: “Reporting from our date night…”",
+    "Write down the recipe change you’d keep if Lillyan’s kitchen served tonight’s snack again.",
+    "Choose one tiny thing from today you want to do on your next visit.",
+    "Leave each other a one-line note to open after the drive home.",
+    "Take a picture of what’s left on the table. Caption it like an exhibit in a history museum.",
+    "Choose a Penguin or Dino sticker as tonight’s official review.",
+    "Sit together for one last song. Whoever drove farther gets the pick.",
+    "If you’d like, end with a short prayer for something coming up in each other’s week.",
+    "Save one ordinary detail from today that a photo wouldn’t catch: a sound, a smell, or something one of you said."
+  ]
+];
+const remote=[
+  [
+    "First bite",
+    "Show each other your mugs and settle in with whatever you’re already drinking.",
+    "Take a snack intermission together before pressing play on Teleparty.",
+    "Make toast on both ends of the call. Give each other one topping suggestion from what’s on hand.",
+    "Have a virtual bakery window: Lillyan describes a dessert and Ryan comes up with its menu name.",
+    "Bring the snack you’d pack for the drive between Harding and Ouachita.",
+    "If you’re already eating dinner, prop up the phone and have the first few bites together.",
+    "Pick a movie-theater snack from your own kitchen. Popcorn counts, but so do leftover fries.",
+    "Each show one thing in your kitchen that feels like home and tell the story behind it.",
+    "Make a warm drink and stay on the call while the kettle or microwave runs.",
+    "Invent a concession stand combo for the movie you might watch tonight.",
+    "Pick one recipe you’d actually make next time you’re together and pin it to the board.",
+    "Bring whatever sounds good and give the other person a booth-side view of your evening."
+  ],
+  [
+    "Main event",
+    "Hold Teleparty Court: pitch one movie each, guess the other movie’s runtime, and watch the closest guesser’s pick. Flip for a tie.",
+    "Start a comfort movie on Teleparty. Leave FaceTime on so you can see the moment the other person laughs.",
+    "Let Lillyan pick a Broadway performance to watch together. Afterward, Ryan picks a scene with camera work he loves.",
+    "Give each other a five-minute campus walk on FaceTime, even if it’s just the route from class to the dorm.",
+    "Open your shared board and each add one thing you’d genuinely enjoy doing on the next visit.",
+    "Find a photo from before you met. Tell the story of what happened five minutes before or after it was taken.",
+    "Pick a trailer each and watch both together. Save the one you both want to see for a full movie night.",
+    "Set your phones on the counter and keep each other company while one of you bakes or makes dinner.",
+    "Share one browser tab each: a place in Estes Park, a musical you’d see, or a historical site you’d love to visit.",
+    "Read a short Psalm together, switching readers halfway through. Share one phrase if you want.",
+    "Pick an episode of a show you both know. Count down to play and enjoy an easy night on the call.",
+    "Give the other person the tour you’d give if they walked into your room right now. Start with the thing on your desk with the best story."
+  ],
+  [
+    "Sweet ending",
+    "Take a FaceTime screenshot during the credits and name the ticket after your favorite scene.",
+    "Send the Penguin or Lil Dino sticker that sums up the call best.",
+    "Put one movie you passed on tonight onto the board for the next Teleparty.",
+    "Each pick one photo from your camera roll that you meant to show the other this week.",
+    "Save the funniest out-of-context line from the call as the ticket caption.",
+    "Pick one song to listen to tomorrow on the walk to class.",
+    "Before hanging up, tell each other one ordinary thing you’re glad you got to see tonight.",
+    "Name one thing you’d show the other in person on the next Harding or Ouachita visit.",
+    "Take a screenshot of your matching movie timestamps for a tiny long-distance keepsake.",
+    "Give tonight’s movie a one-sentence review and put both verdicts in the ticket caption.",
+    "End with a short prayer for something the other person has coming up, if you’d both like.",
+    "Choose a title for tonight’s ticket like it’s an episode of a show about the two of you."
+  ]
+];
 let jarIdeas=[];
 async function loadJar(){try{const r=await fetch('/.netlify/functions/dates?action=jar',{cache:'no-store',signal:AbortSignal.timeout(5000)});jarIdeas=r.ok?await r.json():[]}catch{jarIdeas=[]}}
 const previous=[];let stamp;
@@ -84,14 +178,14 @@ shelf.ontoggle=()=>{if(shelf.open)listTickets()};
 shareTicket.onclick=async()=>{
  if(!/^https?:$/.test(location.protocol)){notice.textContent='Open your Netlify site to share a ticket link.';return}
  const deck=mode()==='Together'?decks:remote;
- const url=new URL(location.href);url.searchParams.delete('jar');if(previous.some((v,i)=>!deck[i].includes(v)))url.hash='ticket=v2-'+encodeURIComponent(JSON.stringify([mode(),...previous]));else url.hash='ticket=v1-'+(deck===decks?'t':'f')+'-'+previous.map((v,i)=>deck[i].indexOf(v)).join('-');
+ const url=new URL(location.href);url.searchParams.delete('jar');url.hash='ticket=v2-'+encodeURIComponent(JSON.stringify([mode(),...previous]));
  try{if(navigator.share){await navigator.share({title:'Scratch-Off Date',url:url.href});return}
  await navigator.clipboard.writeText(url.href);notice.textContent='Ticket link copied.'}
  catch(error){if(error.name==='AbortError')return;manualLink.hidden=false;manualLink.value=url.href;manualLink.select();notice.textContent='Copy this link to share your covered ticket.'}};
 function start(){if(location.hash.startsWith('#ticket=v2-')){try{const [setting,...ideas]=JSON.parse(decodeURIComponent(location.hash.slice(11)));if(['FaceTime','Together'].includes(setting)&&ideas.length===3&&ideas.every(x=>typeof x==='string'&&x.length<=300)){draw({mode:setting,ideas});return}}catch{}}
 const match=/^#ticket=v1-([tf])-(\d+)-(\d+)-(\d+)$/.exec(location.hash);
- if(match){const deck=match[1]==='t'?decks:remote;const ideas=deck.map((d,i)=>+match[i+2]>0&&d[+match[i+2]]);
- if(ideas.every(Boolean)){draw({mode:deck===decks?'Together':'FaceTime',ideas});return}}
+ if(match){const deck=match[1]==='t'?originalTogether:originalFaceTime;const ideas=deck.map((d,i)=>+match[i+2]>0&&d[+match[i+2]]);
+ if(ideas.every(Boolean)){draw({mode:match[1]==='t'?'Together':'FaceTime',ideas});return}}
  draw();if(location.hash.startsWith('#ticket='))notice.textContent='This ticket link is invalid. A fresh date has been drawn.'}
 try{defaultMode.value=localStorage.getItem('date.defaultMode')==='FaceTime'?'FaceTime':'Together';modes.querySelector('input[value="'+defaultMode.value+'"]').checked=true;quickReveal.checked=localStorage.getItem('date.quickReveal')!=='off'}catch{}
 show.hidden=!quickReveal.checked;
