@@ -41,7 +41,7 @@ export default async function handler(req,context){
  const raw=await req.text();if(raw.length>900000)return reply('Photo too large.',413);
  const {comment,photo,entryId}=JSON.parse(raw);
  if(!validId(entryId)||typeof comment!=='string'||comment.length>500||typeof photo!=='string'||(!comment.trim()&&!photo)||(photo&&!/^data:image\/jpeg;base64,[a-z0-9+/=]+$/i.test(photo)))return reply('Add a comment or a photo.',400);
- await store.setJSON(prefix+entryId,{comment:comment.trim(),photo,time:Date.now(),author:user.user_metadata?.full_name||user.email?.split('@')[0]||'Member'},{onlyIfNew:true});return reply(true)
+ await store.setJSON(prefix+entryId,{comment:comment.trim(),photo,time:Date.now(),author:user.name||user.email?.split('@')[0]||'Member'},{onlyIfNew:true});return reply(true)
  }
  return reply('Unsupported request',405)
  }
